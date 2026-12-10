@@ -157,6 +157,7 @@ button:focus-visible{outline:3px solid #f8d030;outline-offset:2px}
 .stats div{background:var(--ink);color:var(--paper);border-radius:8px;padding:8px;text-align:center;min-width:0}
 .stats b{display:block;font-family:var(--f-mono);font-size:22px;font-variant-numeric:tabular-nums;color:#f8d030}
 .stats span{font-size:13px}
+#surveyForm input{box-sizing:border-box;width:6em;max-width:100%;min-height:40px;text-align:center;font:inherit}
 .row-btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .row-btns button{flex:1 1 140px;font-family:var(--f-body);font-size:16px;border-radius:8px;padding:10px;cursor:pointer;border:2px solid var(--ink)}
 .close{background:var(--ink);color:var(--paper)}
@@ -929,17 +930,17 @@ function propItems(p,I){return[...parItems(p,I),...eqItems(p,I),...rightItems(p,
 const numOpts=(ans,cands,unit)=>{const out=[ans];for(const c of shuffle(cands)){if(c>0&&!out.includes(c))out.push(c);if(out.length===4)break}let k=1;while(out.length<4){const c=ans+k;if(c>0&&!out.includes(c))out.push(c);k=k>0?-k:-k+1}return shuffle(out).map(x=>x+unit)};
 const OX=['O 맞아요','X 틀려요'];
 /* ================= 꺾은선그래프 문제 ================= */
-const HOURS=['9시','10시','11시','12시','1시','2시','3시'];
+const HOURS=['9시','10시','11시','12시','13시','14시','15시'];
 /* 장면: 단계(step)와 시작 눈금(yMin) 조합. yMin>0 이면 물결선 */
 const SCEN=[
  {id:'temp',title:'운동장의 기온',xName:'시각',yName:'기온',unit:'°C',xs:HOURS,sub:'도',combos:[[1,10],[1,0],[2,10],[2,0]],mid:true,w:['높은','낮은','올라간','내려간','올랐을까','내려갔을까']},
  {id:'plant',title:'해바라기의 키',xName:'날짜',yName:'키',unit:'cm',xs:['1일','3일','5일','7일','9일','11일','13일'],combos:[[5,0],[2,0],[10,0]],grow:true,mid:true,w:['큰','작은','자란','줄어든','자랐을까','줄었을까']},
  {id:'river',title:'강물의 높이',xName:'요일',yName:'높이',unit:'cm',xs:['월','화','수','목','금','토','일'],combos:[[2,40],[5,50],[10,0]],full:'요일',w:['높은','낮은','높아진','낮아진','높아졌을까','낮아졌을까']},
  {id:'weight',title:'아기 몬스터의 몸무게',xName:'달',yName:'몸무게',unit:'kg',xs:['3월','4월','5월','6월','7월','8월','9월'],combos:[[1,20],[2,20],[1,30]],grow:true,w:['무거운','가벼운','늘어난','줄어든','늘었을까','줄었을까']},
- {id:'visit',title:'놀이공원 입장객 수',xName:'시각',yName:'입장객 수',unit:'명',xs:HOURS,combos:[[10,100],[20,0],[50,0]],mid:true,w:['많은','적은','늘어난','줄어든','늘었을까','줄었을까']},
+ {id:'visit',title:'놀이공원 안에 있는 사람 수',xName:'시각',yName:'사람 수',unit:'명',xs:HOURS,combos:[[10,100],[20,0],[50,0]],mid:true,w:['많은','적은','늘어난','줄어든','늘었을까','줄었을까']},
  {id:'shadow',title:'나무 그림자의 길이',xName:'시각',yName:'길이',unit:'cm',xs:HOURS,combos:[[10,0],[20,0],[10,40]],valley:true,mid:true,w:['긴','짧은','길어진','짧아진','길어졌을까','짧아졌을까']}
 ];
-const MIDX={'9시':'9시 30분','10시':'10시 30분','11시':'11시 30분','12시':'12시 30분','1시':'1시 30분','2시':'2시 30분','1일':'2일','3일':'4일','5일':'6일','7일':'8일','9일':'10일','11일':'12일'};
+const MIDX={'9시':'9시 30분','10시':'10시 30분','11시':'11시 30분','12시':'12시 30분','13시':'13시 30분','14시':'14시 30분','1일':'2일','3일':'4일','5일':'6일','7일':'8일','9일':'10일','11일':'12일'};
 const labelEvery=st=>st===1||st===2?5:st===5?2:1;
 const josaUL=w=>josa(w,'은','는');
 /* 자료 만들기: rows(r)는 0~R 정수, 값 = yMin + r*step */
@@ -948,7 +949,7 @@ function mkData(opt={}){
     const sc=opt.sc||pickOne(SCEN.filter(s=>!opt.filter||opt.filter(s)));
     const [step,yMin]=pickOne(sc.combos),L=labelEvery(step);
     let R=Math.max(6,Math.min(10,rnd(6,10)));if(L>1)R=L*Math.ceil(R/L);if(R>10)R=10;
-    const n=opt.n||rnd(5,6),s0=rnd(0,sc.xs.length-n),xs=sc.xs.slice(s0,s0+n);
+    const n=opt.n||rnd(5,6),s0=rnd(0,sc.xs.length-n-(opt.needNext?1:0)),xs=sc.xs.slice(s0,s0+n);
     let rs=[];
     if(opt.rows)rs=opt.rows(R,n);
     else if(sc.grow){let r=rnd(1,3);rs=[r];for(let i=1;i<n;i++){r+=rnd(0,3);rs.push(r)}}
@@ -1009,7 +1010,7 @@ function g2Most(){
   const g=mkData({ok:g=>{const d=g.rs.slice(1).map((r,i)=>Math.abs(r-g.rs[i])),m=Math.max(...d);return m>=2&&d.filter(x=>x===m).length===1}});
   const d=g.rs.slice(1).map((r,i)=>Math.abs(r-g.rs[i])),i=d.indexOf(Math.max(...d));g.hint={segs:[i]};
   const segs=g.xs.slice(0,-1).map((_,k)=>segName(g,k)),ans=segName(g,i);
-  return gp(g,`${g.yName}의 변화가 가장 큰 때는?`,shuffle([ans,...shuffle(segs.filter(s=>s!==ans)).slice(0,3)]),ans,'선분이 가장 많이 기울어진 곳을 찾아봐! 기울어질수록 변화가 커.');
+  return gp(g,`${g.yName}의 변화가 가장 큰 때는?`,shuffle([ans,...shuffle(segs.filter(s=>s!==ans)).slice(0,3)]),ans,'이 그래프는 시간 간격이 같아. 이웃한 두 점의 높이 차가 가장 큰 곳을 찾아봐!');
 }
 function g2Dir(){
   const down=Math.random()<.5;
@@ -1041,8 +1042,8 @@ function g2Mid(){
     `${g.xs[i]}와 ${g.xs[i+1]} 가운데에서 선분이 지나는 눈금을 읽어 봐!`);
 }
 function g2Next(){
-  const g=mkData({filter:s=>s.grow||s.id==='temp',n:4,rows:(R,n)=>{const d=rnd(1,2),r0=rnd(1,R-1-d*n);return Array.from({length:n},(_,k)=>r0+d*k)}});
-  const n=g.xs.length,d=g.rs[1]-g.rs[0],sc=g.sc,ix=sc.xs.indexOf(g.xs[n-1]);if(ix<0||ix+1>=sc.xs.length)return g1Read();
+  const g=mkData({filter:s=>s.grow||s.id==='temp',n:4,needNext:true,rows:(R,n)=>{const d=rnd(1,2),r0=rnd(1,R-1-d*n);return Array.from({length:n},(_,k)=>r0+d*k)}});
+  const n=g.xs.length,d=g.rs[1]-g.rs[0],sc=g.sc,ix=sc.xs.indexOf(g.xs[n-1]);
   const nx=sc.xs[ix+1],ans=g.v(n-1)+d*g.step;g.hint={segs:[0,1,2]};
   const ch=[ans,g.v(n-1),ans+d*g.step,g.v(n-1)-d*g.step].filter((v,k,a)=>v>=0&&a.indexOf(v)===k);
   return gp(g,`이대로 변하면 ${nx}에는 약 몇 ${g.unit}?`,shuffle(ch).map(v=>vl(g,v)),vl(g,ans),`${vl(g,d*g.step)}씩 똑같이 ${d>0?'늘고':'줄고'} 있어. 한 번 더 ${d>0?'늘면':'줄면'}?`);
@@ -1058,10 +1059,10 @@ const WAVE_WHY=[['물결선은 왜 그릴까?','필요 없는 부분을 줄이�
  ['물결선을 쓰면 좋은 점은?','변화를 더 뚜렷하게 볼 수 있어요',['값이 모두 같아져요','점을 찍지 않아도 돼요','제목을 안 써도 돼요']]];
 function g3WaveWhy(){const [q,a,w]=pickOne(WAVE_WHY);return{q,fig:{text:'물결선(≈)은 세로 눈금의 0과 첫 눈금 사이에 그려요.',w:0,h:0,items:[]},choices:shuffle([a,...w]),ans:a,hintMsg:'0부터 첫 값 근처까지 아무 점도 없는 부분을 생각해 봐!'}}
 function g3WaveNeed(){
-  const sc=pickOne(SCEN),base=pickOne([20,30,40,120,150]),A=Array.from({length:4},()=>base+rnd(1,6)),Bv=Array.from({length:4},()=>rnd(1,base+8));
+  const base=pickOne([20,30,40,120,150]),A=Array.from({length:4},()=>base+rnd(1,6)),Bv=Array.from({length:4},()=>rnd(1,base+8));
   if(Math.min(...Bv)>5)Bv[rnd(0,3)]=rnd(1,4);
   const first=Math.random()<.5,lines=[`가: ${(first?A:Bv).join(', ')}`,`나: ${(first?Bv:A).join(', ')}`];
-  return{q:'물결선을 넣으면 좋은 자료는?',fig:{text:lines.join('   '),w:0,h:0,items:[]},choices:['가','나'],ans:first?'가':'나',hintMsg:'값이 모두 크고 0 근처에 값이 하나도 없는 자료는 아래쪽을 물결선으로 줄여도 돼!'};
+  return{q:'0에 가까운 눈금을 더 많이 생략할 수 있는 자료는?',fig:{text:lines.join('   '),w:0,h:0,items:[]},choices:['가','나'],ans:first?'가':'나',hintMsg:'값이 모두 크고 0 근처에 값이 하나도 없는 자료는 아래쪽을 물결선으로 줄여도 돼!'};
 }
 const CHANGE=['하루 동안의 기온 변화','날마다 자란 콩나물의 키','달마다 잰 몸무게','시각별 그림자 길이','요일별 강물의 높이','해마다 늘어난 나무의 키'];
 const CATEG=['반 친구들이 좋아하는 과일','우리 반 남녀 학생 수','반별 안경 쓴 학생 수','좋아하는 운동별 학생 수','마을별 도서관 수'];
@@ -1069,7 +1070,7 @@ function g3Which(){const flip=Math.random()<.35;
   if(flip){const a=pickOne(CATEG);return{q:'막대그래프가 더 알맞은 것은?',fig:{text:'꺾은선그래프는 시간에 따라 변하는 모습을, 막대그래프는 여러 가지를 서로 비교할 때 좋아요.',w:0,h:0,items:[]},choices:shuffle([a,...shuffle(CHANGE).slice(0,3)]),ans:a,hintMsg:'시간이 흐르는 자료가 아니라, 종류별로 크기를 비교하는 자료를 골라!'}}
   const a=pickOne(CHANGE);return{q:'꺾은선그래프가 알맞은 것은?',fig:{text:'시간에 따라 어떻게 변하는지 나타내려면 어떤 그래프가 좋을까요?',w:0,h:0,items:[]},choices:shuffle([a,...shuffle(CATEG).slice(0,3)]),ans:a,hintMsg:'시각, 날짜, 달처럼 시간이 흐르면서 달라지는 자료를 찾아봐!'}}
 const OX3=[['꺾은선그래프는 시간에 따른 변화를 알아보기 쉽다.','O','점과 점을 이은 선분의 기울기로 늘고 줄어든 것을 한눈에 볼 수 있어요.'],
- ['꺾은선그래프에서 선분이 많이 기울어질수록 변화가 크다.','O','기울어진 정도가 클수록 값이 많이 변한 거예요.'],
+ ['같은 그래프에서 같은 시간 동안에는 선분이 가파를수록 변화량이 크다.','O','같은 시간 간격에서 두 점의 세로 눈금 차를 비교해요.'],
  ['물결선은 세로 눈금 어디에나 마음대로 그려도 된다.','X','물결선은 0과 필요한 첫 눈금 사이, 필요 없는 부분에 그려요.'],
  ['좋아하는 과일별 학생 수는 꺾은선그래프로 나타내기 알맞다.','X','종류별로 비교하는 자료는 막대그래프가 더 알맞아요.'],
  ['꺾은선그래프에서 점과 점 사이의 값도 대강 예상할 수 있다.','O','두 점을 이은 선분 위의 눈금을 읽으면 중간 값을 예상할 수 있어요.'],
@@ -1101,8 +1102,8 @@ const OX4=[['꺾은선그래프를 그릴 때 점을 찍은 다음 선분으로 
  ['가로 눈금과 세로 눈금에 무엇을 나타낼지 먼저 정해요.','O','그리기 전에 가로(시각·날짜)와 세로(값)를 먼저 정해요.']];
 function g4Step(){
   const sc=pickOne(SCEN.filter(s=>s.combos.some(c=>c[0]>=5))),[step]=pickOne(sc.combos.filter(c=>c[0]>=5)),mx=step*rnd(7,10);
-  const ok=step,ch=shuffle([...new Set([step,1,step*5,Math.max(1,step/5|0)])].filter(v=>v>0)).slice(0,3);if(!ch.includes(ok))ch[0]=ok;
-  return{q:'세로 눈금 한 칸은 몇이 좋을까?',fig:{text:`가장 큰 값이 ${mx}${sc.unit}예요. 세로 눈금은 10칸만 그릴 수 있어요.`,w:0,h:0,items:[]},choices:shuffle(ch).map(v=>v+sc.unit),ans:ok+sc.unit,
+  const ok=step,ch=[1,step,step*5];
+  return{q:'모두 담을 수 있는 가장 작은 보기는?',fig:{text:`가장 큰 값이 ${mx}${sc.unit}예요. 0부터 세로 10칸에 모두 나타내려고 해요.`,w:0,h:0,items:[]},choices:shuffle(ch).map(v=>v+sc.unit),ans:ok+sc.unit,
     hintMsg:`한 칸이 ${ok}${sc.unit}이면 10칸에 ${ok*10}${sc.unit}까지 나타낼 수 있어. 너무 작으면 모자라고, 너무 크면 변화가 잘 안 보여!`};
 }
 
@@ -1115,11 +1116,11 @@ function wsAxis(z){const g=stG(z,{shown:0,hideNames:true,hideY:true,note:recLine
   return gp(g,'① 가로·세로 눈금에 무엇을 나타낼까?',shuffle([a,`가로 ${g.yName}, 세로 ${g.xName}`]),a,`${g.xName}처럼 차례로 흘러가는 것은 가로에, 재어서 달라지는 ${g.yName}${hasB(g.yName)?'은':'는'} 세로에 나타내요.`)}
 function wsStep(z){const g=stG(z,{shown:0,hideY:true}),mx=Math.max(...g.rs.map((r,i)=>g.v(i))),sm=[1,2,5,10].filter(v=>v<g.step).pop();
   g.note=[recLine(z),`세로 눈금 10칸에 ${g.yMin?g.yMin+g.unit+'부터 ':''}가장 큰 값 ${vl(g,mx)}까지!`];
-  return gp(g,'② 세로 눈금 한 칸은 몇으로 할까?',[1,2,5,10].map(v=>vl(g,v)),vl(g,g.step),
+  return gp(g,'모두 담을 수 있는 가장 작은 보기는?',[1,2,5,10].map(v=>vl(g,v)),vl(g,g.step),
     `한 칸이 ${vl(g,sm)}이면 10칸에 ${vl(g,g.yMin+10*sm)}까지밖에 못 그려서 넘쳐! 넘치지 않는 것 중 가장 작은 칸을 골라야 변화가 잘 보여.`)}
 function wsWave(z){const g=stG(z),a=`물결선으로 0~${g.yMin} 줄이기`;
-  return{q:'③ 세로 눈금 아래쪽을 어떻게 할까?',fig:{text:`기록: ${recLine(z)}  ─  값이 모두 ${vl(g,g.yMin)}보다 커서 0~${vl(g,g.yMin)} 사이는 텅 비어요.`,w:0,h:0,items:[]},
-    choices:[a,'0부터 그대로 모두 그리기','가장 작은 값은 빼고 그리기'],ans:a,hintMsg:`필요 없는 0~${vl(g,g.yMin)} 부분을 물결선(≈)으로 줄이면 그래프가 커져서 변화가 잘 보여!`}}
+  return{q:'아래 빈 부분을 줄여 변화를 보려면?',fig:{text:`기록: ${recLine(z)}  ─  값이 모두 ${vl(g,g.yMin)}보다 커서 0~${vl(g,g.yMin)} 사이는 텅 비어요.`,w:0,h:0,items:[]},
+    choices:[a,'0부터 그대로 모두 그리기','가장 작은 값은 빼고 그리기'],ans:a,hintMsg:`필요 없는 0~${vl(g,g.yMin)} 부분을 물결선(≈)으로 줄이면 같은 공간에서 눈금 간격을 넓혀 변화를 잘 볼 수 있어!`}}
 function wsPlot(z,i){const g=stG(z,{shown:i,line:false,plotCol:i,note:'기록 쪽지: '+recText(z,i)}),v=g.v(i);g.hint={hline:g.rs[i]};
   return gp(g,`④ 점 찍기 ${i+1}/5 · ${xf(g,g.xs[i])}`,['여기에 점 찍기'],vl(g,v),
     `세로 눈금에서 ${vl(g,v)}를 찾아 ${g.xs[i]} 세로줄과 만나는 곳에 찍어! 눈금 한 칸은 ${vl(g,g.step)}이야.`,{plot:{col:i,ansR:g.rs[i]}})}
@@ -1132,7 +1133,7 @@ function wsMax(z){const g=stG(z),m=Math.max(...g.rs),i=g.rs.indexOf(m);g.hint={p
   return gp(g,`${josa(g.yName,'이','가')} 가장 ${g.sc.w[0]} 때는?`,xOpts(g,g.xs[i]),xf(g,g.xs[i]),'점이 가장 위에 있는 곳을 찾아봐!')}
 function segQ(g,i,q,hint){g.hint={segs:[i]};const ch=g.xs.slice(0,-1).map((_,k)=>segName(g,k));return gp(g,q,ch,segName(g,i),hint,{segTap:true})}
 function wsMost(z){const g=stG(z),d=g.rs.slice(1).map((r,k)=>Math.abs(r-g.rs[k])),i=d.indexOf(Math.max(...d));
-  return segQ(g,i,`${g.yName}의 변화가 가장 큰 때는? (선분을 눌러도 돼요)`,'선분이 가장 많이 기울어진 곳을 찾아봐! 기울어질수록 변화가 커.')}
+  return segQ(g,i,`${g.yName}의 변화가 가장 큰 때는? (선분을 눌러도 돼요)`,'이 그래프는 시간 간격이 같아. 이웃한 두 점의 높이 차가 가장 큰 곳을 찾아봐!')}
 function wsDiff(z){const g=stG(z),d=g.rs.slice(1).map((r,k)=>Math.abs(r-g.rs[k])),i=d.indexOf(Math.max(...d)),up=g.rs[i+1]>g.rs[i],ans=Math.abs(g.v(i+1)-g.v(i));
   g.hint={pts:[i,i+1],hline:g.rs[i],hline2:g.rs[i+1]};
   return gp(g,`${segName(g,i)}에 몇 ${g.unit} ${up?g.sc.w[4]:g.sc.w[5]}?`,valOpts(g,ans,[g.v(i+1)]),vl(g,ans),`두 점의 값을 읽어서 빼 봐! ${vl(g,g.v(i))}와 ${vl(g,g.v(i+1))}.`)}
@@ -1144,8 +1145,8 @@ const PLOTS=[0,1,2,3,4].map(i=>z=>wsPlot(z,i));
 const WS={
  1:[...PLOTS,wsConnect,wsTitle,wsMax,wsMost],
  2:[wsAxis,wsStep,...PLOTS,wsConnect,wsMost,wsDiff],
- 3:[wsStep,wsWave,...PLOTS,wsConnect,wsMid,wsMost],
- 4:[wsAxis,wsStep,wsWave,...PLOTS,wsConnect,wsTitle,()=>g3Which()]
+ 3:[wsWave,wsStep,...PLOTS,wsConnect,wsMid,wsMost],
+ 4:[wsAxis,wsWave,wsStep,...PLOTS,wsConnect,wsTitle,()=>g3Which()]
 };
 /* ---- 꺾은선 드래곤: 몸의 꺾은선에서 알맞은 구간을 공격 ---- */
 function dragonProblem(){
@@ -1154,7 +1155,7 @@ function dragonProblem(){
     const g=mkData({n:5,filter:s=>kind==='down'||kind==='downOne'?!s.grow:true});if(!g)continue;g.dragon=true;
     const d=g.rs.slice(1).map((r,i)=>r-g.rs[i]),uniq=(arr,f)=>{const m=f(arr);return arr.filter(x=>x===m).length===1?arr.indexOf(m):-1};
     let i=-1,q='',h='';
-    if(kind==='most'){i=uniq(d.map(Math.abs),a=>Math.max(...a));q='변화가 가장 큰 구간을 공격!';h='선분이 가장 많이 기울어진 곳! 오르든 내리든 기울기가 클수록 변화가 커.';if(i>=0&&Math.abs(d[i])<2)i=-1}
+    if(kind==='most'){i=uniq(d.map(Math.abs),a=>Math.max(...a));q='변화가 가장 큰 구간을 공격!';h='시간 간격이 같아. 두 점 사이에 세로로 가장 많은 칸이 벌어진 선분을 찾아!';if(i>=0&&Math.abs(d[i])<2)i=-1}
     else if(kind==='up'){i=uniq(d,a=>Math.max(...a));q=`${g.yName}이(가) 가장 많이 ${g.sc.w[2]} 구간을 공격!`;h='오른쪽 위로 가장 가파르게 올라가는 선분을 찾아봐!';if(i>=0&&d[i]<=0)i=-1;if(!d.some(x=>x<0))i=-1}
     else if(kind==='down'){i=uniq(d,a=>Math.min(...a));q=`${g.yName}이(가) 가장 많이 ${g.sc.w[3]} 구간을 공격!`;h='오른쪽 아래로 가장 가파르게 내려가는 선분을 찾아봐!';if(i>=0&&d[i]>=0)i=-1}
     else if(kind==='flat'){i=d.filter(x=>x===0).length===1?d.indexOf(0):-1;q='변화가 없는 구간을 공격!';h='선분이 옆으로 반듯하게 누워 있으면 값이 그대로야!'}
@@ -1215,7 +1216,7 @@ function drawGraph(g,X,Y,W,H,hint,mark){
   else for(let r=0;r<=g.R;r+=g.L)lab(String(g.yMin+r*g.step),px0-5,ry(r)+4,{align:'right',color:(hint&&g.hint&&g.hint.stepMark)?RED_:ink});
   if(g.wave&&!g.hideY)lab('0',px0-5,py0+4,{align:'right'});
   if(hint&&g.hint&&g.hint.stepMark){mx.strokeStyle=RED_;mx.lineWidth=2;for(let r=1;r<g.L;r++){const y=Math.round(ry(r))+.5;mx.beginPath();mx.moveTo(px0-3,y);mx.lineTo(px0+5,y);mx.stroke()}}
-  lab(g.hideNames?'(?)':'('+g.unit+')',px0-4,ry(g.R)-6,{align:'right',size:11,color:(hint&&g.hint&&g.hint.axis==='y')?RED_:'#6a7a80'});
+  lab(g.hideNames?'(?)':g.yName+'('+g.unit+')',px0-4,ry(g.R)-6,{size:11,color:(hint&&g.hint&&g.hint.axis==='y')?RED_:'#6a7a80'});
   /* 가로 눈금 */
   g.xs.forEach((x,i)=>lab(x,cx(i),py0+15,{align:'center',size:x.length>3?11:12,color:(hint&&g.hint&&g.hint.axis==='x')?RED_:ink}));
   lab(g.hideNames?'(?)':'('+g.xName+')',X+W-rm,py0+28,{align:'right',size:11,color:(hint&&g.hint&&g.hint.axis==='x')?RED_:'#6a7a80'});
@@ -1373,7 +1374,7 @@ const TRAINERS=[
  {id:'t1',name:'탑의 기사 눈금',short:'눈금',x:1,y:8,dir:'right',range:8,spr:T1,stages:[3,4,5],team:[['giul',32],['jiksa',34]],
   before:['눈금: 구름 탑에 들어온 탐험가구나!','그래프를 얼마나 잘 읽는지 보자!'],after:['눈금: 졌다… 눈금 한 칸까지 정확하네.']},
  {id:'t2',name:'탑의 기사 꺾쇠',short:'꺾쇠',x:9,y:5,dir:'left',range:8,spr:T2,stages:[4,5],team:[['mareum',34],['sadari',34]],
-  before:['꺾쇠: 선분이 가파를수록 무슨 뜻일까?','헷갈리면 나한테 질 거야!'],after:['꺾쇠: 기울어질수록 변화가 크다… 내가 졌어.']},
+  before:['꺾쇠: 선분이 가파를수록 무슨 뜻일까?','헷갈리면 나한테 질 거야!'],after:['꺾쇠: 같은 시간 동안 변한 양을 비교하는구나… 내가 졌어.']},
  {id:'leader',name:'꺾은선 드래곤',short:'드래곤',x:5,y:2,dir:'down',range:2,spr:DRAGON_SPR,stages:[5],team:[['gisa',70]],leader:true,dragon:true,
   before:['꺾은선 드래곤: 크르릉! 관측 기록을 뒤죽박죽 만든 건 바로 나다!','내 몸은 커다란 꺾은선그래프. 말하는 구간을 정확히 찾아 공격해 보아라!'],
   after:['꺾은선 드래곤: 크르… 내 꺾은선을 완벽하게 읽다니!','드래곤이 얌전해지자 구름이 걷히고 하늘이 맑게 개었다.','맑음 배지를 받았다!']}
@@ -1387,7 +1388,7 @@ const QN5=charSprites({...HERO_PAL,h:'#e8e8f0',w:'#ffffff',d:'#b8b8c8',c:'#3b2f4
 /* 관측소: 기록 쪽지 5개를 모아 직접 꺾은선그래프를 그리면 고쳐져요 */
 const STN={
  1:{id:'q1',name:'기상 연구원 해님',short:'해님',x:2,y:25,dir:'up',spr:QN1,sp:'qfence',place:'기온 관측소',rn:'기온',
-   sc:'temp',title:'언덕의 기온',xName:'시각',yName:'기온',unit:'°C',xs:['9시','10시','11시','12시','1시'],step:2,yMin:0,shape:'rise',
+   sc:'temp',title:'언덕의 기온',xName:'시각',yName:'기온',unit:'°C',xs:['9시','10시','11시','12시','13시'],step:2,yMin:0,shape:'rise',
    ask:['해님: 큰일이야! 몬스터들이 기온 관측소의 기록 쪽지를 몽땅 흩어 놓았어.','쪽지는 바닥에 떨어져 있기도 하고, 몬스터나 장난꾸러기가 들고 있기도 해.','기록 5개를 모아 오면 함께 꺾은선그래프를 그려서 관측소를 고치자!'],
    intro:['꺾은선그래프 그리기 공방!','가로 눈금은 시각, 세로 눈금은 기온으로 정해 두었어. 한 칸은 2°C야.','노란 세로줄을 눌러 기록대로 점을 찍어 보자!'],
    done:['해님: 온도계가 다시 움직여! 언제 기온이 가장 높았는지 한눈에 보이네.','언덕 위쪽 문지기 바름에게 가 보렴.']},
@@ -1404,7 +1405,7 @@ const STN={
  4:{id:'q4',name:'목장지기 포근',short:'포근',x:39,y:22,dir:'right',spr:QN4,sp:'qtile',place:'목장 관측소',rn:'몸무게',
    sc:'weight',title:'아기 몬스터의 몸무게',xName:'달',yName:'몸무게',unit:'kg',xs:['3월','4월','5월','6월','7월'],step:2,yMin:20,shape:'grow',
    ask:['포근: 아기 몬스터 몸무게 기록이 다 사라졌어!','달마다 잰 몸무게 기록 5개를 찾아 줄래?','이번엔 그래프를 처음부터 끝까지 혼자 그려 보는 거야!'],
-   intro:['목장 관측소 그래프 공방!','이번엔 처음부터 끝까지 혼자 그려 보자. ①눈금 정하기 ②한 칸 정하기 ③물결선 ④점 찍기 ⑤선 잇기 ⑥제목!'],
+   intro:['목장 관측소 그래프 공방!','이번엔 처음부터 끝까지 혼자 그려 보자. ①눈금 정하기 ②필요하면 물결선 ③한 칸 정하기 ④점 찍기 ⑤선 잇기 ⑥제목!'],
    done:['포근: 체중계가 다시 움직여! 아기 몬스터가 잘 자라고 있구나.','서쪽 문지기 마루를 이기면 마을로 가는 지름길이 열려.','관측소 4곳을 모두 고쳤으니 구름 탑도 열릴 거야!']}
 };
 const QUESTS=STN;
@@ -1439,8 +1440,58 @@ function recTable(z){const g=stG(z),have=(S.rec&&S.rec[z])||[],st=STN[z];
   return `<table class="rec"><tr><th>${st.xName}</th>${g.xs.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>${st.yName}(${st.unit})</th>${g.xs.map((x,i)=>`<td>${have.includes(i)?g.v(i):'<i>?</i>'}</td>`).join('')}</tr></table>`}
 function openRecords(){
   openModal(`<h2>관측 기록표</h2><p class="sub">쪽지는 바닥(반짝이는 종이)·장난꾸러기·야생 몬스터에게서 모을 수 있어요. 한 관측소에 5개씩!</p>
+  <div class="row-btns"><button class="reset" id="classSurvey" type="button">우리 반 자료 조사</button><button class="reset" id="compareGraphs" type="button">두 그래프 비교</button></div>
   ${[1,2,3,4].map(z=>{const st=STN[z],fx=S.fixed.includes(z),n=recCount(z);return `<div class="dexhead" style="margin-top:8px"><div class="ttlrow"><span class="ttl-chip">${fx?'고침':n===5?'그리기 준비!':'기록 '+n+'/5'}</span><b>${st.place} · ${st.title}</b></div>${recTable(z)}<p class="sub" style="margin:4px 0 0">${fx?'그래프를 그려서 관측소를 고쳤어요.':n===5?`${st.name}에게 가서 그래프를 그려요!`:`${ZNAME[z]}에서 쪽지를 더 찾아보세요.`}</p></div>`}).join('')}
   <div class="row-btns"><button class="close" id="closeBtn" type="button">닫기</button></div>`);
+  $('#classSurvey').onclick=openClassSurvey;
+  $('#compareGraphs').onclick=openGraphComparison;
+}
+const surveyTimes=['시작','1분 뒤','2분 뒤','3분 뒤','4분 뒤'];
+function openClassSurvey(){
+  openModal(`<h2>쉬는 시간에 교실에 몇 명이 있을까?</h2>
+    <p>모둠에서 시간을 잴 사람과 인원수를 셀 사람을 정해요. 쉬는 시간 시작부터 1분마다 같은 교실 안에 있는 사람 수를 표에 기록해요.</p>
+    <form id="surveyForm"><table class="rec"><caption>교실에 있는 사람 수</caption>
+    <tr><th>지난 시간</th><th>사람 수(명)</th></tr>
+    ${surveyTimes.map((time,i)=>`<tr><th><label for="count${i}">${time}</label></th><td><input id="count${i}" type="number" min="0" max="999" step="1" inputmode="numeric" required></td></tr>`).join('')}</table>
+    <div class="row-btns"><button class="close" type="submit">표를 그래프로 나타내기</button></div></form>
+    <div id="surveyGraph" aria-live="polite"></div>
+    <div class="row-btns"><button class="reset" id="recordsBack" type="button">기록표로</button><button class="close" id="closeBtn" type="button">닫기</button></div>`);
+  const inputs=Array.from($('#surveyForm').querySelectorAll('input'));
+  function showGraph(vals){
+    const max=Math.max(...vals);
+    const step=[1,2,5,10,20,50,100].find(v=>10*v>=max);
+    $('#surveyGraph').innerHTML=`<h3>쉬는 시간에 교실에 있는 사람 수</h3>
+      ${miniGraph({vals,xs:surveyTimes,step,rows:10,every:2,unit:'명',xName:'지난 시간'})}
+      <p>두 시각을 골라 인원수가 어떻게 달라졌는지 짝에게 설명해요. 그래프의 두 값을 근거로 들어 보세요.</p>`;
+  }
+  const saved=S.classSurvey||[];
+  inputs.forEach((input,i)=>{input.value=saved[i]??'';});
+  if(inputs.every(input=>input.checkValidity()))showGraph(inputs.map(input=>input.valueAsNumber));
+  $('#surveyForm').oninput=()=>{
+    S.classSurvey=inputs.map(input=>input.validity.valid?input.valueAsNumber:null);
+    $('#surveyGraph').replaceChildren();
+    save();
+  };
+  $('#surveyForm').onsubmit=e=>{
+    e.preventDefault();
+    S.classSurvey=inputs.map(input=>input.valueAsNumber);
+    save();
+    showGraph(S.classSurvey);
+    $('#surveyGraph').scrollIntoView({block:'nearest'});
+  };
+  $('#recordsBack').onclick=openRecords;
+}
+
+function openGraphComparison(){
+  const scale={xs:['9시','10시','11시','12시'],step:2,rows:10,every:2,unit:'°C',xName:'시각'};
+  openModal(`<h2>운동장과 나무 그늘의 기온</h2>
+    <p>같은 날, 같은 시각에 두 곳에서 기온을 쟀다고 해요. 두 그래프의 눈금 한 칸은 모두 2°C예요.</p>
+    <h3>운동장의 기온</h3>${miniGraph({...scale,vals:[8,12,16,18]})}
+    <h3>나무 그늘의 기온</h3>${miniGraph({...scale,vals:[8,10,12,14]})}
+    <p>9시부터 12시까지 어느 곳의 기온이 더 많이 올랐나요? 두 그래프에서 처음과 끝 값을 읽고 설명해 보세요.</p>
+    <details><summary>설명 확인하기</summary><p>운동장은 8°C에서 18°C로 10°C 올랐고, 나무 그늘은 8°C에서 14°C로 6°C 올랐어요. 같은 세 시간 동안 운동장이 4°C 더 많이 올랐어요.</p></details>
+    <div class="row-btns"><button class="reset" id="recordsBack" type="button">기록표로</button><button class="close" id="closeBtn" type="button">닫기</button></div>`);
+  $('#recordsBack').onclick=openRecords;
 }
 let npcs=[];
 function resetNpcs(){npcs=[...TRAINERS,{id:'mom',name:'엄마',map:'home',x:6,y:5,dir:'left',range:0,spr:MOM,talk:true},
@@ -1841,9 +1892,9 @@ function tryMove(dir){
 function signText(x,y){
   if(S.map!=='town')return['안내판'];
   const z=zoneAt(x,y);
-  if(z===5)return['구름 탑','꼭대기에 꺾은선 드래곤이 살아요. 드래곤의 몸은 커다란 꺾은선그래프!','선분이 많이 기울어질수록 변화가 커요. 오른쪽 위로 가면 늘어난 것, 아래로 가면 줄어든 것!','드래곤을 물리치면 탑 안의 시험관에게 박사 시험을 볼 수 있어요.'];
-  if(z===4)return['몬스터 목장 · 목장 관측소','꺾은선그래프 그리는 순서: ① 가로·세로 눈금 정하기 ② 눈금 한 칸 정하기 ③ 물결선 ④ 점 찍기 ⑤ 선분 잇기 ⑥ 제목','기록 쪽지 5개를 모아 목장지기 포근에게 가요!','풀숲 구석에 보물상자 2개가 숨어 있어요.'];
-  if(z===3)return['해바라기 밭 · 해바라기 관측소','물결선(≈)은 필요 없는 부분을 줄여서 그래프를 크게 보여 줘요.','두 점 사이 선분 위의 눈금을 읽으면 그 사이 값을 예상할 수 있어요.','기록 쪽지 5개를 모아 정원사 꽃잎에게 가요!'];
+  if(z===5)return['구름 탑','꼭대기에 꺾은선 드래곤이 살아요. 드래곤의 몸은 커다란 꺾은선그래프!','이 그래프에서 같은 시간 동안의 변화는 두 점의 높이 차로 비교해요. 오른쪽 위로 가면 늘어난 것, 아래로 가면 줄어든 것!','드래곤을 물리치면 탑 안의 시험관에게 박사 시험을 볼 수 있어요.'];
+  if(z===4)return['몬스터 목장 · 목장 관측소','꺾은선그래프 그리는 순서: ① 가로·세로 눈금 정하기 ② 필요하면 물결선 넣기 ③ 눈금 한 칸 정하기 ④ 점 찍기 ⑤ 선분 잇기 ⑥ 제목','기록 쪽지 5개를 모아 목장지기 포근에게 가요!','풀숲 구석에 보물상자 2개가 숨어 있어요.'];
+  if(z===3)return['해바라기 밭 · 해바라기 관측소','물결선(≈)은 자료가 없는 눈금 구간을 생략했다는 표시예요.','비슷한 빠르기로 변했다고 보면 두 점 사이의 값을 예상할 수 있어요.','기록 쪽지 5개를 모아 정원사 꽃잎에게 가요!'];
   if(z===2)return['물높이 강 · 강물 관측소','선분이 오른쪽 위로 올라가면 늘어난 것, 내려가면 줄어든 것이에요.','세로 눈금 한 칸은 가장 큰 값까지 넘치지 않게 정해요.','강물을 바라보고 A를 누르면 낚시도 할 수 있어요!','기록 쪽지 5개를 모아 뱃사공 나루에게 가요!'];
   if(z===1)return['기온 언덕 · 기온 관측소','수량을 점으로 찍고, 그 점들을 선분으로 이은 그래프를 꺾은선그래프라고 해요.','기록 쪽지는 반짝이는 종이, 장난꾸러기, 풀숲의 몬스터가 갖고 있어요.','5개를 모아 기상 연구원 해님에게 가요!'];
   return['관측 섬 안내판','헷갈리는 게 있으면 마을 가운데 그래프 선생님 해랑에게 물어보세요!','소수 마을, 도형 섬에 이은 세 번째 탐험지! 밤사이 몬스터들이 관측소 4곳의 기록을 흩어 놓았어요.','관측소마다 기록 쪽지 5개를 모아 꺾은선그래프를 그리면 고칠 수 있어요.','기온 언덕(서쪽) → 물높이 강 → 해바라기 밭 → 몬스터 목장 → 구름 탑','위쪽 탑 안내원은 관측소 4곳을 모두 고치면 길을 열어 줘요.'];
@@ -1917,12 +1968,12 @@ function miniGraph(o){
   return g+'</svg>';
 }
 const TUTOR_TOPICS=[
- {t:'꺾은선그래프란?',html:()=>`<p>수량을 <b>점</b>으로 찍고, 그 점들을 <b>선분</b>으로 이어 그린 그래프를 <b>꺾은선그래프</b>라고 해요.</p>${miniGraph({vals:[10,14,16,18,15],xs:['9시','10시','11시','12시','1시'],step:2,yMin:0,every:5,rows:10,unit:'°C',xName:'시각'})}<p>시간이 흐르면서 <b>어떻게 변하는지</b> 한눈에 알아보기 좋아요. 기온, 키, 몸무게처럼 시간에 따라 달라지는 것을 나타낼 때 써요.</p>`},
- {t:'그래프 읽는 법',html:()=>`<p>① <b>가로 눈금</b>(시각·날짜)과 <b>세로 눈금</b>(재어서 달라지는 값)이 무엇인지 봐요.<br>② 세로 눈금 <b>한 칸이 얼마</b>인지 먼저 알아봐요. 아래 그래프는 숫자 사이(10)가 5칸이니까 한 칸은 <b>2°C</b>!<br>③ 점에서 <b>왼쪽으로</b> 쭉 가서 세로 눈금을 읽어요.</p>${miniGraph({vals:[10,14,16,18,15],xs:['9시','10시','11시','12시','1시'],step:2,yMin:0,every:5,rows:10,unit:'°C',xName:'시각',ring:1,hline:14,hcol:1})}<p>10시의 기온은 <b>14°C</b>예요.</p>`},
- {t:'변화 읽기',html:()=>`<p>선분이 오른쪽 <b>위로</b> 올라가면 늘어난 것, <b>아래로</b> 내려가면 줄어든 것, <b>옆으로 반듯</b>하면 그대로예요.</p>${miniGraph({vals:[30,35,30,20,15],xs:['월','화','수','목','금'],step:5,yMin:0,every:2,rows:8,unit:'cm',xName:'요일',seg:2})}<p>선분이 <b>많이 기울어질수록</b> 변화가 커요. 위 그래프에서 가장 많이 변한 때는 빨간 선분, <b>수요일~목요일</b>(10cm 낮아짐)이에요.</p>`},
- {t:'사이 값·다음 값 예상',html:()=>`<p>두 점 사이 <b>선분 위</b>의 눈금을 읽으면 그 사이 값을 대강 알 수 있어요.</p>${miniGraph({vals:[42,46,50,54,58],xs:['1일','3일','5일','7일','9일'],step:2,yMin:40,every:5,rows:10,unit:'cm',xName:'날짜',mid:1})}<p>3일(46cm)과 5일(50cm) 사이인 4일에는 약 <b>48cm</b>였을 거예요. 또 4cm씩 똑같이 자라고 있으니, 이대로라면 11일에는 약 <b>62cm</b>가 되겠죠?</p>`},
- {t:'물결선(≈)',html:()=>`<p>값이 모두 크고 0 근처에 값이 하나도 없으면, 필요 없는 아래쪽을 <b>물결선</b>으로 줄여요.</p>${miniGraph({vals:[42,46,50,54,58],xs:['1일','3일','5일','7일','9일'],step:2,yMin:40,every:5,rows:10,unit:'cm',xName:'날짜',hlWave:true})}<p>그러면 그래프가 커져서 <b>변화가 더 뚜렷하게</b> 보여요. 물결선은 0과 필요한 첫 눈금 사이에 그려요. 물결선 아래 값이 0이라는 뜻은 아니에요!</p>`},
- {t:'그리는 순서',html:()=>`<ol><li><b>가로·세로 눈금</b>에 무엇을 나타낼지 정해요. (시간은 가로, 값은 세로)</li><li>세로 눈금 <b>한 칸의 크기</b>를 정해요. 가장 큰 값이 넘치지 않으면서 되도록 작게!</li><li>필요 없는 부분이 있으면 <b>물결선</b>을 넣어요.</li><li>표의 값을 보고 <b>점</b>을 찍어요.</li><li>점과 점을 차례로 <b>선분</b>으로 이어요.</li><li>알맞은 <b>제목</b>을 써요.</li></ol>${miniGraph({vals:[22,24,24,28,30],xs:['3월','4월','5월','6월','7월'],step:2,yMin:20,every:5,rows:10,unit:'kg',xName:'달'})}`},
+ {t:'꺾은선그래프란?',html:()=>`<p>수량을 <b>점</b>으로 찍고, 그 점들을 <b>선분</b>으로 이어 그린 그래프를 <b>꺾은선그래프</b>라고 해요.</p>${miniGraph({vals:[10,14,16,18,15],xs:['9시','10시','11시','12시','13시'],step:2,yMin:0,every:5,rows:10,unit:'°C',xName:'시각'})}<p>시간이 흐르면서 <b>어떻게 변하는지</b> 한눈에 알아보기 좋아요. 기온, 키, 몸무게처럼 시간에 따라 달라지는 것을 나타낼 때 써요.</p>`},
+ {t:'그래프 읽는 법',html:()=>`<p>① <b>가로 눈금</b>(시각·날짜)과 <b>세로 눈금</b>(재어서 달라지는 값)이 무엇인지 봐요.<br>② 세로 눈금 <b>한 칸이 얼마</b>인지 먼저 알아봐요. 아래 그래프는 0°C와 10°C 사이가 5칸이니까 한 칸은 <b>2°C</b>!<br>③ 점에서 <b>왼쪽으로</b> 쭉 가서 세로 눈금을 읽어요.</p>${miniGraph({vals:[10,14,16,18,15],xs:['9시','10시','11시','12시','13시'],step:2,yMin:0,every:5,rows:10,unit:'°C',xName:'시각',ring:1,hline:14,hcol:1})}<p>10시의 기온은 <b>14°C</b>예요.</p>`},
+ {t:'변화 읽기',html:()=>`<p>선분이 오른쪽 <b>위로</b> 올라가면 늘어난 것, <b>아래로</b> 내려가면 줄어든 것, <b>옆으로 반듯</b>하면 그대로예요.</p>${miniGraph({vals:[30,35,30,20,15],xs:['월','화','수','목','금'],step:5,yMin:0,every:2,rows:8,unit:'cm',xName:'요일',seg:2})}<p>이 그래프에서 <b>하루 동안 변한 양</b>은 이웃한 두 점의 높이 차로 비교해요. 위 그래프에서 가장 많이 변한 때는 빨간 선분, <b>수요일~목요일</b>(10cm 낮아짐)이에요.</p>`},
+ {t:'사이 값·다음 값 예상',html:()=>`<p>점은 실제로 잰 값이에요. 두 점 사이에서도 비슷한 빠르기로 변했다고 생각하면 <b>선분 위의 눈금</b>으로 재지 않은 때의 값을 예상할 수 있어요.</p>${miniGraph({vals:[42,46,50,54,58],xs:['1일','3일','5일','7일','9일'],step:2,yMin:40,every:5,rows:10,unit:'cm',xName:'날짜',mid:1})}<p>3일(46cm)과 5일(50cm) 사이인 4일에는 약 <b>48cm</b>였을 거예요. 또 4cm씩 똑같이 자라고 있으니, 이대로라면 11일에는 약 <b>62cm</b>가 되겠죠?</p>`},
+ {t:'물결선(≈)',html:()=>`<p>값이 모두 크고 0 근처에 값이 하나도 없으면, 필요 없는 아래쪽을 <b>물결선</b>으로 줄여요.</p>${miniGraph({vals:[42,46,50,54,58],xs:['1일','3일','5일','7일','9일'],step:2,yMin:40,every:5,rows:10,unit:'cm',xName:'날짜',hlWave:true})}<p>같은 자료를 0부터 나타낸 아래 그래프와 비교해 봐요.</p>${miniGraph({vals:[42,46,50,54,58],xs:['1일','3일','5일','7일','9일'],step:10,yMin:0,every:1,rows:6,unit:'cm',xName:'날짜'})}<p>두 그래프 모두 1일부터 9일까지 16cm 자랐어요. 위 그래프는 한 칸이 2cm여서 <b>작은 변화도 뚜렷하게</b> 보여요. 물결선은 0과 필요한 첫 눈금 사이에 그려요. 물결선 아래 값이 0이라는 뜻은 아니에요!</p>`},
+ {t:'그리는 순서',html:()=>`<ol><li><b>가로·세로 눈금</b>에 무엇을 나타낼지 정해요. (시간은 가로, 값은 세로)</li><li>생략할 부분이 있으면 <b>물결선</b>을 넣어요.</li><li>모든 값을 나타내고 변화를 읽기 좋게 세로 눈금 <b>한 칸의 크기</b>를 정해요.</li><li>표의 값을 보고 <b>점</b>을 찍어요.</li><li>점과 점을 차례로 <b>선분</b>으로 이어요.</li><li>알맞은 <b>제목</b>을 써요.</li></ol>${miniGraph({vals:[22,24,24,28,30],xs:['3월','4월','5월','6월','7월'],step:2,yMin:20,every:5,rows:10,unit:'kg',xName:'달'})}`},
  {t:'막대 vs 꺾은선',html:()=>`<p><b>막대그래프</b>는 여러 가지를 서로 <b>비교</b>할 때, <b>꺾은선그래프</b>는 시간에 따라 <b>변하는 모습</b>을 볼 때 좋아요.</p>${miniGraph({vals:[8,5,6,3],xs:['사과','포도','귤','배'],step:1,yMin:0,every:2,rows:9,unit:'명',bars:true})}<p>좋아하는 과일별 학생 수 → 막대그래프<br>하루 동안의 기온 변화 → 꺾은선그래프</p>`}
 ];
 function tutorRec(){const z=[1,2,3,4].find(k=>!S.fixed.includes(k));return z===1?[0,1]:z===2?[2,5]:z===3?[4,3]:z===4?[5,6]:[]}
@@ -2579,8 +2630,8 @@ function openHelp(){
   <li>방향 버튼으로 걷고, <b>A</b>로 표지판을 읽거나 사람에게 말을 걸어요.</li>
   <li><b>이야기</b>: 「소수 몬스터」, 「사각형 몬스터」에 이은 세 번째 탐험이에요. 도형 섬에서 본 작은 불빛은 관측 섬 구름 탑의 도움 요청이었어요. 밤사이 몬스터들이 관측 섬 관측소 4곳의 기록을 흩어 놓았어요. 관측소마다 <b>기록 쪽지 5개</b>를 모아 연구원에게 가면, 내가 모은 기록으로 <b>직접 꺾은선그래프를 그려서</b> 관측소를 고쳐요.</li>
   <li>섬 한 바퀴: <b>기온 언덕</b>(마을 서쪽) → <b>물높이 강</b> → <b>해바라기 밭</b> → <b>몬스터 목장</b> → <b>구름 탑</b>. 관측소를 고치면 그 구역 문지기와 겨룰 수 있고, 이기면 다음 길이 열려요.</li>
-  <li><b>기록 쪽지</b>는 바닥의 반짝이는 종이(2장), 그 구역 장난꾸러기(1장), 풀숲의 야생 몬스터(2장)가 갖고 있어요. 위쪽 <b>기록표</b> 버튼으로 모은 기록을 볼 수 있어요.</li>
-  <li><b>그래프 공방</b>: ① 가로·세로 눈금 정하기 ② 눈금 한 칸 정하기 ③ 물결선 ④ 점 찍기(노란 세로줄을 눌러요) ⑤ 점을 차례로 눌러 선분 잇기 ⑥ 제목 고르기. 관측소가 뒤로 갈수록 내가 정하는 단계가 늘어나요. 틀려도 체력은 줄지 않아요.</li>
+  <li><b>기록 쪽지</b>는 바닥의 반짝이는 종이(2장), 그 구역 장난꾸러기(1장), 풀숲의 야생 몬스터(2장)가 갖고 있어요. 위쪽 <b>기록표</b> 버튼으로 모은 기록을 볼 수 있어요. <b>우리 반 자료 조사</b>와 <b>두 그래프 비교</b>도 기록표에서 열어요.</li>
+  <li><b>그래프 공방</b>: ① 가로·세로 눈금 정하기 ② 필요하면 물결선 넣기 ③ 눈금 한 칸 정하기 ④ 점 찍기(노란 세로줄을 눌러요) ⑤ 점을 차례로 눌러 선분 잇기 ⑥ 제목 고르기. 관측소가 뒤로 갈수록 내가 정하는 단계가 늘어나요. 틀려도 체력은 줄지 않아요.</li>
   <li><b>꺾은선 드래곤</b>: 몸이 꺾은선그래프예요. "가장 많이 올라간 구간을 공격!"처럼 말하면 그 <b>선분을 직접 눌러</b> 공격해요(아래 보기를 눌러도 돼요).</li>
   <li>문제를 맞히면 <b>별조각</b>을 받아요(높은 단계일수록 많이). 마을 회복센터 옆 <b>상인 반짝</b>에게서 <b>지우개</b>(틀린 보기 하나 지우기)와 <b>회복 물약</b>으로 바꿀 수 있어요. 위쪽 버튼이나 키보드 E(지우개)·Q(물약)로 써요.</li>
   <li>게임 화면을 <b>손가락으로 밀면</b> 그 방향으로 걸어가고, <b>톡 누르면</b> A 버튼이에요. 게임패드도 쓸 수 있어요.</li>
@@ -2598,7 +2649,7 @@ function openHelp(){
   <li><b>진화</b>: 점콩을 동료로 키우면 점콩 → 선분이 → 꺾은선용 → 그래프왕으로 진화해요. 점이 이어져 선분이 되고, 선분이 꺾은선이 되고, 눈금과 제목까지 갖춰 그래프가 돼요!</li>
   <li><b>희귀 몬스터</b>: 그래프왕(틀리면 도망), 점찍기요정(5문제 넘게 연속 정답일 때만), 전설의 무지개그래프(드래곤을 물리친 뒤, 5문제 안에 잡기)가 있어요. 아주 가끔 <b>색이 다른 반짝이 몬스터</b>도 나와요.</li>
   <li>구름 탑에서는 기사 2명이 몬스터 2마리씩 내보내고, 꼭대기에서 꺾은선 드래곤이 기다려요.</li></ul>
-  <p class="sub">선생님께: 단계는 4학년 2학기 「꺾은선그래프」 단원 흐름(꺾은선그래프 알아보기 → 변화 읽고 예상하기 → 물결선과 알맞은 그래프 → 꺾은선그래프 그리기 → 종합)을 따라요. 관측소 그래프 공방에서는 학생마다 다른 기록(숫자)이 나와서, 자기가 모은 자료로 직접 그래프를 그려요. 진행 상황은 이 기기의 브라우저에 저장돼요.</p>
+  <p class="sub">수학 4-2 5단원 「꺾은선그래프」 복습 게임이에요. 교과서 118~121쪽 조사 활동은 기록표의 ‘우리 반 자료 조사’, 122~123쪽 활용 활동은 ‘두 그래프 비교’에서 할 수 있어요. 관측소 그래프 공방에서는 학생마다 다른 기록(숫자)이 나와서, 자기가 모은 자료로 직접 그래프를 그려요. 진행 상황은 이 기기의 브라우저에 저장돼요.</p>
   <p class="sub">마을 타일: Kenney Tiny Town (CC0, kenney.nl) · 몬스터와 인물: 게임을 위해 새로 그린 도트</p>
   <div class="row-btns"><button class="reset" id="qrBtn" type="button">학생용 QR 코드</button><button class="reset" id="genBtn" type="button">주인공: ${S.gender==='girl'?'여자아이':'남자아이'} (바꾸기)</button><button class="reset" id="gbcBtn" type="button">게임보이 컬러 색감: ${gbcOn?'켜짐':'꺼짐'}</button><button class="reset" id="resetBtn" type="button">처음부터 다시</button><button class="close" id="closeBtn" type="button">닫기</button></div>`);
   $('#qrBtn').onclick=openQR;
