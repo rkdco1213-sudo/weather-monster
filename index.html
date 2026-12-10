@@ -2302,6 +2302,7 @@ function arrive(){
     if(t==='n'&&!(S.notes||[]).includes(S.x+','+S.y)){S.notes=S.notes||[];S.notes.push(S.x+','+S.y);const zz=zoneAt(S.x,S.y);sfx('sparkle');held=null;
       const l=addRecord(zz,'반짝이는 기록 쪽지를 주웠다!');save();say(l?[l]:['빈 쪽지였다. 이 관측소는 이미 고쳤어!']);return}
     const z=zoneAt(S.x,S.y);if(z!==lastZone){if(lastZone>=0)banner={text:ZNAME[z],until:performance.now()+2200};lastZone=z}
+    if(trainerCheck())return;
     if(ZTILE[t]){
       if(safe>0){safe--}else if(Math.random()<.15){held=null;const pk=pickWild(ZTILE[t]);wildBattle(pk.sp,pk);return}
     }else if(safe>0)safe--;
@@ -2309,12 +2310,14 @@ function arrive(){
     if(t==='m')return changeMap('town',17,32,'down');
   }else{
     if(t==='M')return exitGym();
-    const n=npcs.find(n=>n.map===S.map&&!n.talk&&!n.beaten&&sees(n));if(n){held=null;if(n.noBattle){n.cdir=dirTo(n.cx,n.cy,S.x,S.y);n.bang=true;sfx('alert');setTimeout(()=>{n.bang=false;stepAside(n)},RM?150:600);mode='busy'}else spotted(n,false);return}
+    if(trainerCheck())return;
   }
   save();
 }
 /* 트레이너는 마주치면(바라보는 방향 시야 또는 바로 옆) 느낌표를 띄우고 다가와요. 문지기는 관측소를 고친 뒤부터 */
 function canFight(n){if(n.quest||n.shop||n.tutor||n.exam||n.talk)return false;if(n.keeper)return keeperReady(n.keeper);return n.range>0||!!n.team}
+function trainerCheck(){const n=npcs.find(n=>n.map===S.map&&!n.talk&&!n.beaten&&sees(n));if(!n)return false;held=null;
+  if(n.noBattle){n.cdir=dirTo(n.cx,n.cy,S.x,S.y);n.bang=true;sfx('alert');mode='busy';setTimeout(()=>{n.bang=false;stepAside(n)},RM?150:600)}else spotted(n,false);return true}
 function sees(n){if(!canFight(n))return false;
   if(Math.abs(n.cx-S.x)+Math.abs(n.cy-S.y)===1){n.cdir=dirTo(n.cx,n.cy,S.x,S.y);return true}
   const [dx,dy]=DIRS[n.cdir];let x=n.cx,y=n.cy;for(let i=0;i<Math.max(n.range,n.keeper?2:0);i++){x+=dx;y+=dy;if(x===S.x&&y===S.y)return true;const m=MAPS[S.map];if(!m.walk.has(tileAt(m,x,y))||npcAt(x,y))return false}return false}
@@ -2484,7 +2487,7 @@ async function runBattle(o){
   else if(o.kind==='wild'){
     if(o.shiny){sfx('sparkle');await bmsg(`반짝반짝! 색이 다른 ${josa(sp0.name,'이','가')} 나타났다!`)}
     const pre=sp0.rarity==='legend'?'전설의':sp0.rarity==='rare'?'희귀한':'야생의';
-    await bmsg(`${pre} ${josa(sp0.name,'이','가')} 나타났다! (난이도 ${o.stars||'★☆☆☆'})`);
+    await bmsg(`${pre} ${josa(sp0.name,'이','가')} 나타났다! ${o.stars||'★☆☆☆'}`);
     if(FLEE.includes(sp0.id))await bmsg('겁이 많은 몬스터다! 한 번이라도 틀리면 도망칠 거야!',1500);
     if(o.turns)await bmsg(`${o.turns}문제 안에 쓰러뜨려야 잡을 수 있어!`,1500);
   }else{
@@ -2518,7 +2521,7 @@ async function runBattle(o){
       }else if(QZ){
         S.wrong++;sfx('wrong');retried=true;B.hint=true;
         if(!/^(가|나|다|라|마|O |X )/.test(B.p.choices[0]))B.p.choices=shuffle(B.p.choices);
-        B.showExpr=false;await bmsg(`「${v}」은(는) 아니야. 아래 힌트를 보고 다시 골라 봐!`,1600);B.showExpr=true;
+        B.showExpr=false;await bmsg(`「${v}」${hasBatchim(v)?'은':'는'} 아니야. 아래 힌트를 보고 다시 골라 봐!`,1600);B.showExpr=true;
       }else if(v===B.p.ans){
         S.correct++;solved=true;B.reveal=true;B.hint=false;sfx('correct');setTimeout(()=>sfx('hit'),280);
         const secs=(performance.now()-B.qStart)/1000,tx=B.tExtra;B.streak=retried?0:B.streak+1;
@@ -2542,13 +2545,13 @@ async function runBattle(o){
         for(const n of notes)await bmsg(n,1000);
       }else{
         S.wrong++;S.streakAll=0;sfx('wrong');setTimeout(()=>sfx('hurt'),300);retried=true;B.streak=0;
-        if(o.kind==='wild'&&FLEE.includes(B.sp.id)){B.showExpr=false;B.hint=false;await bmsg(`「${v}」은(는) 아니야!`,1000);await tween(v2=>B.eOff=v2*90,0,1,400);await bmsg(`앗! ${josa(B.sp.name,'이','가')} 도망쳤다! 다음엔 한 번에 맞혀 보자.`,1700);return endBattle('fled')}
+        if(o.kind==='wild'&&FLEE.includes(B.sp.id)){B.showExpr=false;B.hint=false;await bmsg(`「${v}」${hasBatchim(v)?'은':'는'} 아니야!`,1000);await tween(v2=>B.eOff=v2*90,0,1,400);await bmsg(`앗! ${josa(B.sp.name,'이','가')} 도망쳤다! 다음엔 한 번에 맞혀 보자.`,1700);return endBattle('fled')}
         const rg=o.kind==='boss'?[8,12]:o.kind==='trainer'?[6,9]:B.sp.rarity==='rare'||B.sp.rarity==='legend'?[5,8]:B.sp.zone>=3?[5,8]:B.sp.zone===2?[5,7]:[4,6];
         let edmg=rnd(rg[0],rg[1])+Math.floor((S.lv-1)*.8)+(o.kind==='boss'?B.ti*2:0),fur='';if(tk==='guard'){edmg=Math.max(1,edmg-2);fur=' (방어 특기로 -2)'}
         S.hp=Math.max(0,S.hp-edmg);updateHud();
         B.shakeUntil=performance.now()+(RM?0:380);
         B.pops.push({t:'-'+edmg,x:110,y:150,t0:performance.now(),c:'#d84830'});
-        B.showExpr=false;await bmsg(`「${v}」은(는) 아니야! ${josa(B.sp.name,'의','의')} 반격! ${edmg}의 데미지!${fur}`,1600);
+        B.showExpr=false;await bmsg(`「${v}」${hasBatchim(v)?'은':'는'} 아니야! ${josa(B.sp.name,'의','의')} 반격! ${edmg}의 데미지!${fur}`,1600);
         if(S.hp<=0){B.showExpr=false;B.hint=false;await bmsg('체력이 바닥났다… 눈앞이 캄캄해졌다!',1700);return endBattle('lose')}
         B.hint=true;if(!/^(가|나|다|라|마|O |X )/.test(B.p.choices[0]))B.p.choices=shuffle(B.p.choices);
         await bmsg('아래 노란 힌트를 보고 다시 골라 봐!',1400);B.showExpr=true;
