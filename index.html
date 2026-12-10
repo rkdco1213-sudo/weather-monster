@@ -726,7 +726,33 @@ SPECIES.push(
   {"id":"moth","name":"모눈나방","zone":4,"rarity":"uncommon","desc":"날개에 모눈 무늬가 있어서 점 찍을 자리를 알려 줘요.","hint":"몬스터 목장 풀숲에서 넓은 날개를 찾아요."},
   {"id":"fox","name":"별점여우","zone":4,"rarity":"rare","desc":"꼬리 끝 별빛으로 그래프의 가장 높은 점을 비춰요.","hint":"몬스터 목장의 풀숲에서 뾰족한 귀를 찾아요."},
 );
+SPECIES.push(
+{"id": "breeze", "name": "바람개비몬", "zone": 1, "rarity": "common", "desc": "몸에 달린 바람개비로 바람 방향과 세기를 알려 줘요.", "hint": "기온 언덕 풀숲에서 자주 보여요."},
+{"id": "sunpatch", "name": "햇살도마뱀", "zone": 1, "rarity": "uncommon", "desc": "햇볕을 쬘수록 몸이 따뜻해져요. 오르막 그래프를 제일 좋아해요.", "hint": "기온 언덕 풀숲에서 가끔 보여요."},
+{"id": "icicle", "name": "고드름이", "zone": 1, "rarity": "rare", "desc": "기온이 내려가는 구간에서만 살짝 얼굴을 내밀어요.", "hint": "기온 언덕 풀숲에서 아주 가끔 보여요."},
+{"id": "drop", "name": "빗방울이", "zone": 2, "rarity": "common", "desc": "강물 높이를 1cm씩 올려 주는 작은 빗방울. 동료로 키우면 진화해요!", "hint": "물높이 강 풀숲에서 자주 보여요."},
+{"id": "cloudy", "name": "먹구름이", "zone": 2, "rarity": "uncommon", "desc": "빗방울이 모여 생긴 구름. 비를 내리면 강물 그래프가 쑥 올라가요.", "hint": "물높이 강에서 가끔 보여요. 빗방울이가 진화해도 만날 수 있어요."},
+{"id": "frog", "name": "수위개구리", "zone": 2, "rarity": "common", "desc": "강가의 수위 막대 위에 앉아 물 높이를 개굴개굴 읽어 줘요.", "hint": "물높이 강 풀숲에서 자주 보여요."},
+{"id": "turtle", "name": "눈금거북", "zone": "water", "rarity": "uncommon", "desc": "등껍질이 모눈종이처럼 칸칸이 나뉘어 있어요. 아주 천천히 변하는 걸 좋아해요.", "hint": "물높이 강에서 낚시로 가끔 만날 수 있어요."},
+{"id": "sprout", "name": "떡잎이", "zone": 3, "rarity": "common", "desc": "머리의 떡잎이 날마다 조금씩 자라요. 동료로 키우면 진화해요!", "hint": "해바라기 밭 풀숲에서 자주 보여요."},
+{"id": "sunny", "name": "해바라기몬", "zone": 3, "rarity": "rare", "desc": "키를 잰 기록이 쌓일수록 꽃잎이 활짝 펴져요.", "hint": "해바라기 밭에서 아주 가끔 보여요. 떡잎이가 진화해도 만날 수 있어요."},
+{"id": "bee", "name": "꿀벌점", "zone": 3, "rarity": "uncommon", "desc": "꽃마다 날아가 정확한 자리에 점을 콕콕 찍어요.", "hint": "해바라기 밭 풀숲에서 가끔 보여요."},
+{"id": "scalebear", "name": "저울곰", "zone": 4, "rarity": "common", "desc": "배에 달린 저울로 아기 몬스터들의 몸무게를 재 줘요.", "hint": "몬스터 목장 풀숲에서 자주 보여요."},
+{"id": "lamb", "name": "구름양", "zone": 4, "rarity": "uncommon", "desc": "털이 달마다 얼마나 자랐는지 그래프로 그려 두는 양이에요.", "hint": "몬스터 목장 풀숲에서 가끔 보여요."}
+);
 const TRAITS={
+ breeze:{"k": "time", "name": "바람 길잡이", "desc": "시간 막대가 3초 더 넉넉해요"},
+ sunpatch:{"k": "atk", "name": "햇살 꼬리", "desc": "공격력 +3"},
+ icicle:{"k": "guard", "name": "얼음 방패", "desc": "틀렸을 때 받는 데미지 -2"},
+ drop:{"k": "heal", "name": "톡톡 빗물", "desc": "맞힐 때마다 체력 +2 · Lv.2에 진화"},
+ cloudy:{"k": "combo", "name": "소나기 콤보", "desc": "연속 정답 보너스 2배"},
+ frog:{"k": "hint", "name": "개굴 힌트", "desc": "힌트가 더 자세해요"},
+ turtle:{"k": "guard", "name": "등껍질 방패", "desc": "틀렸을 때 받는 데미지 -2"},
+ sprout:{"k": "heal", "name": "새싹 기운", "desc": "맞힐 때마다 체력 +2 · Lv.3에 진화"},
+ sunny:{"k": "aim", "name": "해바라기 조준", "desc": "2연속 정답부터 데미지 +4"},
+ bee:{"k": "atk", "name": "콕 찌르기", "desc": "공격력 +3"},
+ scalebear:{"k": "guard", "name": "든든한 배", "desc": "틀렸을 때 받는 데미지 -2"},
+ lamb:{"k": "time", "name": "포근한 털", "desc": "시간 막대가 3초 더 넉넉해요"},
  sujik:{k:'atk',name:'눈금 찌르기',desc:'공격력 +3'},
  giyeok:{k:'guard',name:'뜨거운 방패',desc:'틀렸을 때 받는 데미지 -2'},
  suseon:{k:'time',name:'정각 알림',desc:'시간 막대가 3초 더 넉넉해요'},
@@ -756,10 +782,12 @@ const TK=Object.fromEntries(Object.entries(TRAITS).map(([k,v])=>[k,v.k]));
 const EVO={
  sadari:['giul',2,'점과 점이 이어져서 선분이 되었어요!'],
  giul:['mareum',3,'선분이 여러 개 이어져서 꺾은선이 되었어요!'],
- mareum:['nemo',4,'제목과 눈금까지 갖춰서 완벽한 꺾은선그래프가 되었어요!']
+ mareum:['nemo',4,'제목과 눈금까지 갖춰서 완벽한 꺾은선그래프가 되었어요!'],
+ drop:['cloudy',2,'빗방울이 모여 먹구름이 되었어요!'],
+ sprout:['sunny',3,'떡잎이 쑥쑥 자라 해바라기가 활짝 피었어요!']
 };
 const FLEE=['nemo'];
-const TITLES=[[0,'새내기 관측가'],[3,'꼬마 수집가'],[6,'눈금 수집가'],[10,'그래프 탐험 대장'],[13,'그래프 박사'],[17,'관측 생태학자'],[SPECIES.length,'도감 완성자']];
+const TITLES=[[0,'새내기 관측가'],[3,'꼬마 수집가'],[6,'눈금 수집가'],[10,'그래프 탐험 대장'],[15,'날씨 관측 대장'],[20,'그래프 박사'],[26,'관측 생태학자'],[SPECIES.length,'도감 완성자']];
 const albumNames=['특별한 만남','기온 언덕','물높이 강','해바라기 밭','몬스터 목장'];
 const albumOf=sp=>sp.zone==='water'?2:typeof sp.zone==='number'?sp.zone:0;
 function albumSpecies(section){return SPECIES.filter(sp=>albumOf(sp)===section)}
@@ -779,6 +807,18 @@ function mix(hex,t){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n
 const CIMG={};const creatureLoad=Promise.resolve();
 const MONC={};
 const GEO={
+ breeze:{"poly": [[16, 18], [32, 18], [36, 26], [34, 36], [24, 40], [14, 36], [12, 26]], "col": ["#e8ffe0", "#78c860", "#3a8a3a"], "face": [24, 27], "gap": 4, "feet": [[18, 41], [30, 41]], "pre": [{"pts": [[22, 19], [16, 2], [29, 8]], "c": "#e2604a"}, {"pts": [[33, 23], [47, 17], [42, 31]], "c": "#ffd84a"}, {"pts": [[15, 23], [1, 19], [7, 32]], "c": "#3a78d0"}]},
+ sunpatch:{"poly": [[4, 30], [14, 24], [30, 22], [40, 16], [46, 20], [44, 28], [36, 30], [30, 36], [16, 36], [8, 34]], "col": ["#fff0c0", "#f8a838", "#c06020"], "face": [40, 20], "gap": 0, "one": true, "feet": [[14, 37], [30, 37]], "post": [{"pts": [[17, 25], [20, 18], [23, 24]], "c": "#e2604a"}, {"pts": [[25, 23], [28, 17], [31, 22]], "c": "#e2604a"}]},
+ icicle:{"poly": [[6, 8], [42, 8], [38, 16], [30, 38], [24, 46], [18, 38], [10, 16]], "col": ["#ffffff", "#a8e0ff", "#5a9ad8"], "face": [24, 17], "gap": 5, "post": [{"pts": [[13, 8], [16, 2], [19, 8]], "c": "#e0f4ff"}, {"pts": [[29, 8], [32, 3], [35, 8]], "c": "#e0f4ff"}]},
+ drop:{"poly": [[24, 4], [32, 18], [38, 30], [34, 40], [24, 44], [14, 40], [10, 30], [16, 18]], "col": ["#e0f4ff", "#68b8f0", "#2a70c0"], "face": [24, 30], "gap": 4},
+ cloudy:{"poly": [[6, 32], [8, 22], [16, 18], [20, 10], [30, 8], [36, 14], [42, 18], [46, 28], [42, 36], [10, 38]], "col": ["#e8eaf4", "#9aa4c0", "#5a6488"], "face": [26, 25], "gap": 5, "post": [{"pts": [[14, 41], [16, 47], [12, 47]], "c": "#68b8f0"}, {"pts": [[26, 41], [28, 47], [24, 47]], "c": "#68b8f0"}, {"pts": [[37, 41], [39, 47], [35, 47]], "c": "#68b8f0"}]},
+ frog:{"poly": [[8, 40], [6, 28], [12, 18], [18, 16], [30, 16], [36, 18], [42, 28], [40, 40]], "col": ["#e8ffd0", "#7ad050", "#3a9030"], "face": [24, 28], "gap": 7, "feet": [[12, 41], [36, 41]], "post": [{"pts": [[16, 34], [32, 34], [32, 35], [16, 35]], "c": "#3a9030"}]},
+ turtle:{"poly": [[6, 34], [10, 22], [18, 14], [30, 14], [38, 22], [40, 34]], "col": ["#e0f0c0", "#88b860", "#4a7838"], "face": [43, 27], "gap": 0, "one": true, "feet": [[12, 36], [32, 36]], "pre": [{"pts": [[37, 27], [45, 22], [47, 31], [40, 34]], "c": "#f8d898"}], "stripes": [{"pts": [[16, 16], [17, 16], [17, 34], [16, 34]], "c": "#2a5028"}, {"pts": [[23, 14], [24, 14], [24, 34], [23, 34]], "c": "#2a5028"}, {"pts": [[30, 15], [31, 15], [31, 34], [30, 34]], "c": "#2a5028"}, {"pts": [[8, 26], [39, 26], [39, 27], [8, 27]], "c": "#2a5028"}]},
+ sprout:{"poly": [[14, 26], [20, 20], [28, 20], [34, 26], [34, 38], [28, 44], [20, 44], [14, 38]], "col": ["#fff0c8", "#d8a868", "#9a6a38"], "face": [24, 31], "gap": 4, "post": [{"pts": [[23, 10], [25, 10], [25, 21], [23, 21]], "c": "#3f8a3a"}, {"pts": [[23, 12], [10, 6], [18, 16]], "c": "#68c048"}, {"pts": [[25, 12], [38, 6], [30, 16]], "c": "#58b048"}]},
+ sunny:{"poly": [[16, 14], [32, 14], [36, 22], [32, 30], [16, 30], [12, 22]], "col": ["#c88a4a", "#8a4a1a", "#5a2a10"], "face": [24, 20], "gap": 4, "pre": [{"pts": [[24, 2], [27, 10], [34, 5], [32, 14], [41, 12], [36, 19], [44, 22], [36, 25], [41, 32], [32, 30], [34, 39], [27, 34], [24, 42], [21, 34], [14, 39], [16, 30], [7, 32], [12, 25], [4, 22], [12, 19], [7, 12], [16, 14], [14, 5], [21, 10]], "c": "#ffd23a"}, {"pts": [[23, 30], [25, 30], [25, 47], [23, 47]], "c": "#3f8a3a"}, {"pts": [[25, 40], [35, 35], [27, 44]], "c": "#58b048"}]},
+ bee:{"poly": [[10, 24], [18, 16], [32, 16], [40, 24], [32, 34], [18, 34]], "col": ["#fff4b0", "#f8d040", "#c09020"], "face": [17, 23], "gap": 3, "pre": [{"pts": [[18, 17], [15, 3], [26, 10]], "c": "#e0f4ff"}, {"pts": [[27, 17], [31, 3], [37, 12]], "c": "#e0f4ff"}], "stripes": [{"pts": [[24, 16], [28, 16], [28, 34], [24, 34]], "c": "#3a2a20"}, {"pts": [[32, 17], [35, 19], [35, 32], [32, 33]], "c": "#3a2a20"}], "post": [{"pts": [[39, 23], [47, 24], [39, 26]], "c": "#3a2a20"}]},
+ scalebear:{"poly": [[10, 14], [16, 9], [21, 14], [27, 14], [32, 9], [38, 14], [40, 24], [40, 38], [34, 44], [14, 44], [8, 38], [8, 24]], "col": ["#f8e8d0", "#c89868", "#8a5a38"], "face": [24, 21], "gap": 5, "feet": [[16, 45], [32, 45]], "post": [{"pts": [[15, 29], [33, 29], [33, 40], [15, 40]], "c": "#fffdf2"}, {"pts": [[23, 30], [25, 30], [25, 36], [23, 36]], "c": "#e2604a"}]},
+ lamb:{"poly": [[8, 22], [12, 14], [20, 11], [28, 11], [36, 14], [42, 22], [42, 32], [36, 38], [12, 38], [6, 32]], "col": ["#ffffff", "#ececf4", "#a8a8c0"], "face": [24, 24], "gap": 5, "feet": [[15, 40], [33, 40]], "post": [{"pts": [[8, 21], [1, 18], [7, 27]], "c": "#f8d8c8"}, {"pts": [[40, 21], [47, 18], [41, 27]], "c": "#f8d8c8"}]},
  sujik:{poly:[[14,4],[34,4],[34,44],[14,44]],col:['#fff4c8','#f2c84a','#b08418'],face:[26,22],gap:4,feet:[[19,46],[30,46]],stripes:[{pts:[[14,8],[20,8],[20,9],[14,9]],c:'#7a5a10'},{pts:[[14,14],[18,14],[18,15],[14,15]],c:'#7a5a10'},{pts:[[14,20],[20,20],[20,21],[14,21]],c:'#7a5a10'},{pts:[[14,26],[18,26],[18,27],[14,27]],c:'#7a5a10'},{pts:[[14,32],[20,32],[20,33],[14,33]],c:'#7a5a10'},{pts:[[14,38],[18,38],[18,39],[14,39]],c:'#7a5a10'}]},
  giyeok:{poly:[[19,3],[29,3],[29,29],[34,33],[35,39],[31,44],[17,44],[13,39],[14,33],[19,29]],col:['#ffffff','#e8eef4','#98a8b8'],face:[24,15],gap:3,feet:[[19,46],[29,46]],stripes:[{pts:[[22,20],[26,20],[26,32],[22,32]],c:'#e2604a'},{pts: [[30, 38], [29, 41], [27, 43], [24, 44], [21, 43], [19, 41], [18, 38], [19, 35], [21, 33], [24, 32], [27, 33], [29, 35]], c: "#e2604a"}]},
  suseon:{poly:[[40, 26], [39, 32], [35, 37], [30, 41], [24, 42], [18, 41], [13, 37], [9, 32], [8, 26], [9, 20], [13, 15], [18, 11], [24, 10], [30, 11], [35, 15], [39, 20]],col:['#fff8e8','#ffd27a','#c88a28'],face:[24,32],gap:4,feet:[[18,44],[30,44]],post:[{pts:[[23,12],[25,12],[25,26],[23,26]],c:'#3b2f4a'},{pts:[[24,25],[33,22],[33,24],[24,27]],c:'#3b2f4a'},{pts:[[8,22],[1,16],[4,26]],c:'#c88a28'},{pts:[[40,22],[47,16],[44,26]],c:'#c88a28'}]},
@@ -1940,7 +1980,7 @@ async function goFishing(x,y){
   if(Math.random()<.75){
     fishing.bite=true;sfx('alert');await sleep(RM?200:600);
     await say(['앗! 뭔가 걸렸다!']);fishing=null;
-    const sp=Math.random()<.7?SPMAP.mulgogi:SPMAP.pyeong;wildBattle(sp,{shiny:Math.random()<1/25});
+    const rr=Math.random(),sp=rr<.55?SPMAP.mulgogi:rr<.8?SPMAP.turtle:SPMAP.pyeong;wildBattle(sp,{shiny:Math.random()<1/25});
   }else{fishing=null;await say(['…아무것도 낚이지 않았다.','강물을 바라보고 A 버튼을 누르면 다시 낚시할 수 있어.']);mode='walk'}
 }
 async function propTalk(p){
@@ -2757,7 +2797,7 @@ function confirmSelect(){
   S.gender=selIdx?'girl':'boy';titleSaved=true;save();mode='busy';
   fadeOut().then(()=>{banner={text:MAPS[S.map].name,until:performance.now()+1800};return fadeIn()}).then(()=>{mode='walk';S.dir='left';momTalk()});
 }
-window.__sosu={tp:(x,y,map)=>{if(map)S.map=map;S.x=x;S.y=y;lastZone=zoneAt(x,y);arrive()},talk:(x,y)=>interactAt(x,y),station:z=>stationTalk(z),WS:()=>WS,stG:(z,o)=>stG(z,o),dragon:()=>dragonProblem(),addRecord:(z,t)=>addRecord(z,t),connectNext:()=>connectNext(),get npcs(){return npcs},openRecords:()=>openRecords(),chest:(x,y)=>chestOpen(x,y),exam:()=>examTalk(),get mode(){return mode},get B(){return B},get S(){return S},pick:i=>pick(i),wild:(id,o)=>{mode='busy';return wildBattle(SPMAP[id],o||{})},openDex:()=>openDex(),spot:id=>{const n=npcs.find(x=>x.id===id);S.map=n.map||'gym';return spotted(n,true)}};
+window.__sosu={spr:id=>monsterSprite(SPMAP[id]),species:()=>SPECIES,tp:(x,y,map)=>{if(map)S.map=map;S.x=x;S.y=y;lastZone=zoneAt(x,y);arrive()},talk:(x,y)=>interactAt(x,y),station:z=>stationTalk(z),WS:()=>WS,stG:(z,o)=>stG(z,o),dragon:()=>dragonProblem(),addRecord:(z,t)=>addRecord(z,t),connectNext:()=>connectNext(),get npcs(){return npcs},openRecords:()=>openRecords(),chest:(x,y)=>chestOpen(x,y),exam:()=>examTalk(),get mode(){return mode},get B(){return B},get S(){return S},pick:i=>pick(i),wild:(id,o)=>{mode='busy';return wildBattle(SPMAP[id],o||{})},openDex:()=>openDex(),spot:id=>{const n=npcs.find(x=>x.id===id);S.map=n.map||'gym';return spotted(n,true)}};
 function start(data){
   let saved=(data&&data.S&&data.S.ver==='weather1')?data.S:load();
   if(saved&&saved.ver!=='weather1')saved=null;
