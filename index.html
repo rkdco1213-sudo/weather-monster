@@ -2515,7 +2515,17 @@ scr.addEventListener('pointerdown',e=>{
   if(mode==='battle'&&B){
     if(B.phase==='msg'){if(waiter)waiter();return}
     if(B.phase==='choose'){
-      if(B.p.plot){const r0=graphRowAt(x*2,y*2);if(r0!=null){B.mark=r0;sfx('cursor');return}}
+      if(B.p.plot){
+        const row=graphRowAt(x*2,y*2);
+        if(row!=null){
+          const col=B.p.plot.col;
+          if(Math.floor((x*2-GRAPHT.px0)/GRAPHT.cw)!==col){
+            toast(xf(B.p.graph,B.p.graph.xs[col])+' 세로줄을 눌러 봐!');
+            return;
+          }
+          B.mark=row;sfx('cursor');return;
+        }
+      }
       if(B.p.connect){const c=graphColAt(x*2,y*2);if(c!=null){const k=Math.round(c);if(k===B.conn+1){connectNext();if(B.conn>=B.p.graph.xs.length-1)pick(0)}else if(k!==B.conn)toast('왼쪽부터 이웃한 점을 차례로 이어요! 빨갛게 깜박이는 점을 눌러요.');return}}
       if(B.p.segTap){const c=graphColAt(x*2,y*2);if(c!=null){const k=Math.max(0,Math.min(B.p.graph.xs.length-2,Math.floor(c))),idx=B.p.choices.indexOf(segName(B.p.graph,k));if(idx>=0)pick(idx);return}}
       const index=B.p.choices.findIndex((_,i)=>{
