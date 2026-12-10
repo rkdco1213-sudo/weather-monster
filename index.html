@@ -1338,11 +1338,32 @@ function cursor(x,y){for(let i=0;i<7;i++)R(mx,x+i,y-13+i,1,14-2*i,K)}
 
 /* ================= 상태 ================= */
 const DEF={gender:'boy',map:'home',x:7,y:4,dir:'left',hp:30,maxHp:30,exp:0,lv:1,dex:[],mons:{},partner:null,streakAll:0,bestStreak:0,correct:0,wrong:0,badge:false,beaten:[],quests:[],chests:[],exam:null,ver:'weather1',rec:{},notes:[],drops:{},fixed:[],sdata:{},playSec:0,coins:0,items:{eraser:1,potion:1},stat:{}};
-let S=JSON.parse(JSON.stringify(DEF));
 const TEACH=location.hash==='#teacher';
+function newGameState(){
+  const state=JSON.parse(JSON.stringify(DEF));
+  if(!TEACH)return state;
+  state.fixed=[1,2,3,4];
+  state.beaten=['k1','k2','k3','k4','k5','z1','z2','z3','z4'];
+  state.zc={};
+  for(const zone of state.fixed){
+    state.rec[zone]=[0,1,2,3,4];
+    state.zc[zone]=4;
+  }
+  state.lv=8;
+  state.exp=21;
+  state.maxHp=state.hp=80;
+  state.coins=99;
+  state.items={eraser:9,potion:9};
+  state.dex=['sujik','pyeong','sadari','mareum'];
+  for(const id of state.dex)state.mons[id]={first:'',n:1,wins:0,shiny:false};
+  state.partner='sujik';
+  return state;
+}
+let S=newGameState();
+let saveReady=false;
 const SAVE_KEY=TEACH?'weather-monster-teacher':'weather-monster-v1';
-setInterval(()=>{if(typeof S==='object'&&S&&mode!=='title'&&mode!=='select'&&!document.hidden)S.playSec=(S.playSec||0)+1},1000);
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}updateHud()}
+setInterval(()=>{if(saveReady&&mode!=='title'&&mode!=='select'&&!document.hidden)S.playSec=(S.playSec||0)+1},1000);
+function save(){if(!saveReady)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}updateHud()}
 function load(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&v.map)return v}catch(e){}return null}
 
 const KP1=charSprites({...HERO_PAL,h:'#3f8a3a',w:'#a8e070',d:'#2f6a2a',c:'#f8f8f8',r:'#3f8a3a',p:'#5a4a30',b:'#c8e8a0'});
@@ -2464,7 +2485,17 @@ scr.addEventListener('pointerdown',e=>{
   if(mode==='battle'&&B){
     if(B.phase==='msg'){if(waiter)waiter();return}
     if(B.phase==='choose'){
-      if(B.p.plot){const r0=graphRowAt(x*2,y*2);if(r0!=null){B.mark=r0;sfx('cursor');return}}
+      if(B.p.plot){
+        const row=graphRowAt(x*2,y*2);
+        if(row!=null){
+          const col=B.p.plot.col;
+          if(Math.floor((x*2-GRAPHT.px0)/GRAPHT.cw)!==col){
+            toast(xf(B.p.graph,B.p.graph.xs[col])+' 세로줄을 눌러 봐!');
+            return;
+          }
+          B.mark=row;sfx('cursor');return;
+        }
+      }
       if(B.p.connect){const c=graphColAt(x*2,y*2);if(c!=null){const k=Math.round(c);if(k===B.conn+1){connectNext();if(B.conn>=B.p.graph.xs.length-1)pick(0)}else if(k!==B.conn)toast('왼쪽부터 이웃한 점을 차례로 이어요! 빨갛게 깜박이는 점을 눌러요.');return}}
       if(B.p.segTap){const c=graphColAt(x*2,y*2);if(c!=null){const k=Math.max(0,Math.min(B.p.graph.xs.length-2,Math.floor(c))),idx=B.p.choices.indexOf(segName(B.p.graph,k));if(idx>=0)pick(idx);return}}
       const index=B.p.choices.findIndex((_,i)=>{
@@ -2605,7 +2636,7 @@ function openHelp(){
   const gn=$('#genBtn');gn.onclick=()=>{S.gender=S.gender==='girl'?'boy':'girl';save();gn.textContent='주인공: '+(S.gender==='girl'?'여자아이':'남자아이')+' (바꾸기)'};
   const gb=$('#gbcBtn');gb.onclick=()=>{gbcOn=!gbcOn;try{localStorage.setItem('sosu-gbc',gbcOn?'1':'0')}catch(e){}gb.textContent='게임보이 컬러 색감: '+(gbcOn?'켜짐':'꺼짐')};
   const rb=$('#resetBtn');rb.onclick=()=>{if(!['walk','title','select'].includes(mode)||moving){toast('탐험 화면에서 다시 시도해 주세요.');return}if(!rb.classList.contains('armed')){rb.classList.add('armed');rb.textContent='한 번 더 누르면 기록이 지워져요';return}
-    S=JSON.parse(JSON.stringify(DEF));momMet=false;resetNpcs();shownHp=S.hp;B=null;dlg=null;titleSaved=false;selIdx=0;save();closeModal();mode='select'};
+    S=newGameState();momMet=false;resetNpcs();shownHp=S.hp;B=null;dlg=null;titleSaved=false;selIdx=0;save();closeModal();mode='select'};
 }
 $('#dexBtn').onclick=openDex;$('#recBtn').onclick=()=>{if(mode==='battle'||mode==='title'||mode==='select'){toast('탐험 화면에서 볼 수 있어요.');return}openRecords()};$('#startBtn').onclick=openDex;
 const PRACTICE_NAMES=['꺾은선그래프 읽기','변화 읽기와 예상하기','물결선과 알맞은 그래프','꺾은선그래프 그리기','종합'];
@@ -2696,15 +2727,13 @@ function start(data){
   if(saved)S=Object.assign(JSON.parse(JSON.stringify(DEF)),saved);
   S.mons=S.mons||{};for(const id of S.dex)if(SPMAP[id]&&!S.mons[id])S.mons[id]={first:'',n:1,wins:0,shiny:false};S.dex=S.dex.filter(id=>SPMAP[id]);if(!S.partner&&S.dex.length)S.partner=S.dex[0];
   S.items=Object.assign({eraser:0,potion:0},S.items||{});S.stat=S.stat||{};S.fixed=S.fixed||[];S.rec=S.rec||{};S.notes=S.notes||[];S.drops=S.drops||{};S.sdata=S.sdata||{};
-  if(TEACH&&!saved){S.beaten=['k1','k2','k3','k4','k5','z1','z2','z3','z4'];S.fixed=[1,2,3,4];S.rec={1:[0,1,2,3,4],2:[0,1,2,3,4],3:[0,1,2,3,4],4:[0,1,2,3,4]};S.lv=8;S.maxHp=80;S.hp=80;S.coins=99;S.items={eraser:9,potion:9};
-    S.dex=['sujik','pyeong','sadari','mareum'];S.mons={};for(const id of S.dex)S.mons[id]={first:'',n:1,wins:0,shiny:false};S.partner='sujik';for(const z of [1,2,3,4])(S.zc=S.zc||{})[z]=4}
   if(TEACH){const h=document.querySelector('header.top h1');if(h)h.insertAdjacentHTML('beforeend','<span class="teach-chip">선생님 시연 모드</span>')}
   S.ver='weather1';
   {const m=MAPS[S.map];if(!m||S.x<0||S.y<0||S.x>=m.w||S.y>=m.h||!m.walk.has(tileAt(m,S.x,S.y))){S.map='home';S.x=7;S.y=4;S.dir='left'}}
   resetNpcs();shownHp=S.hp;fit();updateHud();
   if(document.fonts){document.fonts.load('20px "Do Hyeon"','소수마을가나다라').then(()=>tcache.clear(),()=>{});document.fonts.load('700 20px "IBM Plex Mono"','0123456789.').then(()=>tcache.clear(),()=>{})}
   requestAnimationFrame(loop);
-  mode='title';titleSaved=!!saved;
+  mode='title';titleSaved=!!saved;saveReady=true;
 }
 try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
 const go=()=>{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})};
