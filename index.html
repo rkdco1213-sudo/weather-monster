@@ -258,7 +258,7 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webk
       <span class="lv" id="lv">Lv.1</span>
       <div class="hpbox"><span>체력</span><div class="hpbar"><i id="hpFill" style="width:100%"></i></div><span class="hpnum" id="hpNum">30/30</span></div>
       <span class="meta" id="meta">도감</span>
-      <span class="items"><span class="coin" id="coinNum">별조각 0</span><button id="eraserBtn" type="button" title="배틀에서 틀린 보기 하나를 지워요">지우개 0</button><button id="potionBtn" type="button" title="체력을 25 회복해요">물약 0</button></span>
+      <span class="items"><span class="coin" id="coinNum">별조각 0</span><button id="eraserBtn" type="button" title="틀린 보기 2개를 지워요 (E)">지우개 0</button><button id="magBtn" type="button" title="체력을 잃지 않고 힌트를 봐요 (R)">돋보기 0</button><button id="potionBtn" type="button" title="체력을 절반 회복해요 (Q)">물약 0</button><button id="netBtn" type="button" title="약해진 야생 몬스터를 바로 잡아요 (F)">그물 0</button></span>
     </div>
     <div class="bezel" id="bezel">
       <div class="bezel-top"><span class="led"></span><span class="line"></span><span>DOT · COLOR</span></div>
@@ -1067,7 +1067,7 @@ function g1Find(){
   const g=mkData({ok:g=>g.rs.some((r,i)=>g.rs.filter(x=>x===r).length===1)}),cand=g.rs.map((r,i)=>i).filter(i=>g.rs.filter(x=>x===g.rs[i]).length===1),i=pickOne(cand);
   g.hint={pts:[i],hline:g.rs[i]};
   return gp(g,`${josa(g.yName,'이','가')} ${vl(g,g.v(i))}인 때는?`,xOpts(g,g.xs[i]),xf(g,g.xs[i]),
-    `세로 눈금에서 ${vl(g,g.v(i))}를 찾아 오른쪽으로 쭉 가 봐. 만나는 점이 정답!`);
+    `세로 눈금에서 ${josa(vl(g,g.v(i)),'을','를')} 찾아 오른쪽으로 쭉 가 봐. 만나는 점이 정답!`);
 }
 
 /* ---- 2단계: 변화 읽기와 예상 ---- */
@@ -1096,7 +1096,7 @@ function g2Diff(){
   const cand=g.rs.slice(0,-1).map((r,i)=>i).filter(i=>g.rs[i+1]!==g.rs[i]),i=pickOne(cand),up=g.rs[i+1]>g.rs[i],ans=Math.abs(g.v(i+1)-g.v(i));
   g.hint={pts:[i,i+1],hline:g.rs[i],hline2:g.rs[i+1]};
   return gp(g,`${segName(g,i)}에 몇 ${g.unit} ${up?g.sc.w[4]:g.sc.w[5]}?`,valOpts(g,ans,[g.v(i+1),g.step]).map(x=>x),vl(g,ans),
-    `두 점의 값을 읽어서 빼 봐! ${vl(g,g.v(i))}와 ${vl(g,g.v(i+1))}.`);
+    `두 점의 값을 읽어서 빼 봐! ${josa(vl(g,g.v(i)),'과','와')} ${vl(g,g.v(i+1))}.`);
 }
 function g2Mid(){
   const g=mkData({filter:s=>s.mid,ok:g=>g.rs.some((r,i)=>i<g.rs.length-1&&Math.abs(g.rs[i+1]-r)%2===0&&g.rs[i+1]!==r&&MIDX[g.xs[i]])});
@@ -1104,7 +1104,7 @@ function g2Mid(){
   const mr=(g.rs[i]+g.rs[i+1])/2,ans=g.yMin+mr*g.step;g.hint={midCol:i,hline:mr};
   const ch=[ans,g.v(i),g.v(i+1),ans+g.step].filter((v,k,a)=>v>=0&&a.indexOf(v)===k);while(ch.length<4)ch.push(ans+g.step*(ch.length));
   return gp(g,`${MIDX[g.xs[i]]}의 ${josaUL(g.yName)} 약 몇 ${g.unit}?`,shuffle(ch.slice(0,4)).map(v=>vl(g,v)),vl(g,ans),
-    `${g.xs[i]}와 ${g.xs[i+1]} 가운데에서 선분이 지나는 눈금을 읽어 봐!`);
+    `${josa(g.xs[i],'과','와')} ${g.xs[i+1]} 가운데에서 선분이 지나는 눈금을 읽어 봐!`);
 }
 function g2Next(){
   const g=mkData({filter:s=>s.grow||s.id==='temp',n:4,needNext:true,rows:(R,n)=>{const d=rnd(1,2),r0=rnd(1,R-1-d*n);return Array.from({length:n},(_,k)=>r0+d*k)}});
@@ -1147,7 +1147,7 @@ function g4Plot(){
   const g=mkData({n:5}),k=rnd(1,g.xs.length-1),ans=g.v(k);
   g.missing=k;g.plotCol=k;g.note=`${xf(g,g.xs[k])}의 ${g.yName}: ${vl(g,ans)}`;g.hint={hline:g.rs[k],pts:[k]};
   return gp(g,`${xf(g,g.xs[k])}의 점을 찍어 봐요!`,['여기에 점 찍기'],vl(g,ans),
-    `세로 눈금에서 ${vl(g,ans)}를 찾고, ${g.xs[k]} 세로줄과 만나는 곳에 찍어! 눈금 한 칸은 ${vl(g,g.step)}이야.`,{plot:{col:k,ansR:g.rs[k]}});
+    `세로 눈금에서 ${josa(vl(g,ans),'을','를')} 찾고, ${g.xs[k]} 세로줄과 만나는 곳에 찍어! 눈금 한 칸은 ${vl(g,g.step)}이야.`,{plot:{col:k,ansR:g.rs[k]}});
 }
 function g4Wrong(){
   const g=mkData({n:4}),k=rnd(0,3),true_=g.rs.slice();let wr;
@@ -1188,7 +1188,7 @@ function wsWave(z){const g=stG(z),a=`물결선으로 0~${g.yMin} 줄이기`;
     choices:[a,'0부터 그대로 모두 그리기','가장 작은 값은 빼고 그리기'],ans:a,hintMsg:`필요 없는 0~${vl(g,g.yMin)} 부분을 물결선(≈)으로 줄이면 같은 공간에서 눈금 간격을 넓혀 변화를 잘 볼 수 있어!`}}
 function wsPlot(z,i){const g=stG(z,{shown:i,line:false,plotCol:i,note:'기록 쪽지: '+recText(z,i)}),v=g.v(i);g.hint={hline:g.rs[i]};
   return gp(g,`④ 점 찍기 ${i+1}/5 · ${xf(g,g.xs[i])}`,['여기에 점 찍기'],vl(g,v),
-    `세로 눈금에서 ${vl(g,v)}를 찾아 ${g.xs[i]} 세로줄과 만나는 곳에 찍어! 눈금 한 칸은 ${vl(g,g.step)}이야.`,{plot:{col:i,ansR:g.rs[i]}})}
+    `세로 눈금에서 ${josa(vl(g,v),'을','를')} 찾아 ${g.xs[i]} 세로줄과 만나는 곳에 찍어! 눈금 한 칸은 ${vl(g,g.step)}이야.`,{plot:{col:i,ansR:g.rs[i]}})}
 function wsConnect(z){const g=stG(z,{lineN:0,connectMode:true});
   return gp(g,'⑤ 점과 점을 선분으로 이어요',['다음 점 잇기'],'연결 완료','왼쪽 점부터 오른쪽으로, 이웃한 점끼리 차례로 이어요.',{connect:true})}
 function wsTitle(z){const g=stG(z,{noTitle:true}),t=g.title;g.hint={axis:'y'};
@@ -1201,11 +1201,11 @@ function wsMost(z){const g=stG(z),d=g.rs.slice(1).map((r,k)=>Math.abs(r-g.rs[k])
   return segQ(g,i,`${g.yName}의 변화가 가장 큰 때는? (선분을 눌러도 돼요)`,'이 그래프는 시간 간격이 같아. 이웃한 두 점의 높이 차가 가장 큰 곳을 찾아봐!')}
 function wsDiff(z){const g=stG(z),d=g.rs.slice(1).map((r,k)=>Math.abs(r-g.rs[k])),i=d.indexOf(Math.max(...d)),up=g.rs[i+1]>g.rs[i],ans=Math.abs(g.v(i+1)-g.v(i));
   g.hint={pts:[i,i+1],hline:g.rs[i],hline2:g.rs[i+1]};
-  return gp(g,`${segName(g,i)}에 몇 ${g.unit} ${up?g.sc.w[4]:g.sc.w[5]}?`,valOpts(g,ans,[g.v(i+1)]),vl(g,ans),`두 점의 값을 읽어서 빼 봐! ${vl(g,g.v(i))}와 ${vl(g,g.v(i+1))}.`)}
+  return gp(g,`${segName(g,i)}에 몇 ${g.unit} ${up?g.sc.w[4]:g.sc.w[5]}?`,valOpts(g,ans,[g.v(i+1)]),vl(g,ans),`두 점의 값을 읽어서 빼 봐! ${josa(vl(g,g.v(i)),'과','와')} ${vl(g,g.v(i+1))}.`)}
 function wsMid(z){const g=stG(z),c=g.rs.slice(0,-1).map((r,k)=>k).filter(k=>g.rs[k+1]!==g.rs[k]&&MIDX[g.xs[k]]),i=c.length?pickOne(c):0;
   const mr=(g.rs[i]+g.rs[i+1])/2,ans=g.yMin+mr*g.step;g.hint={midCol:i,hline:mr};
   const ch=[ans,g.v(i),g.v(i+1),ans+g.step,ans-g.step].filter((v,k,a)=>v>=0&&a.indexOf(v)===k).slice(0,4);
-  return gp(g,`${MIDX[g.xs[i]]}의 ${josaUL(g.yName)} 약 몇 ${g.unit}였을까?`,shuffle(ch).map(v=>vl(g,v)),vl(g,ans),`${g.xs[i]}와 ${g.xs[i+1]} 가운데에서 선분이 지나는 눈금을 읽어 봐!`)}
+  return gp(g,`${MIDX[g.xs[i]]}의 ${josaUL(g.yName)} 약 몇 ${g.unit}였을까?`,shuffle(ch).map(v=>vl(g,v)),vl(g,ans),`${josa(g.xs[i],'과','와')} ${g.xs[i+1]} 가운데에서 선분이 지나는 눈금을 읽어 봐!`)}
 const PLOTS=[0,1,2,3,4].map(i=>z=>wsPlot(z,i));
 const WS={
  1:[...PLOTS,wsConnect,wsTitle,wsMax,wsMost],
@@ -1214,7 +1214,11 @@ const WS={
  4:[wsAxis,wsWave,wsStep,...PLOTS,wsConnect,wsTitle,()=>g3Which()]
 };
 /* ---- 꺾은선 드래곤: 몸의 꺾은선에서 알맞은 구간을 공격 ---- */
-function dragonProblem(){
+function dragonProblem(phase){
+  if(phase===1&&Math.random()<.75){const f=pickOne([g1Read,g2Diff,g2Mid,gTotal,gStatement,gRange,gCountUp]);const p=f();if(p&&p.graph){p.graph.dragon=true;p.storm=true;return p}}
+  if(phase===2&&Math.random()<.6){const f=pickOne([g4Plot,g4Plot,gCompare,gStatement]);const p=f();if(p&&p.graph){p.graph.dragon=true;p.storm=true;return p}}
+  return dragonSeg()}
+function dragonSeg(){
   for(let t=0;t<60;t++){
     const kind=pickOne(['most','most','up','down','flat','upOne','downOne']);
     const g=mkData({n:5,filter:s=>kind==='down'||kind==='downOne'?!s.grow:true});if(!g)continue;g.dragon=true;
@@ -1232,12 +1236,48 @@ function dragonProblem(){
   }
   const p=g2Most();p.graph.dragon=true;return p;
 }
+/* ---- 새 문제 유형 ---- */
+const diffs=g=>g.rs.slice(1).map((r,i)=>r-g.rs[i]);
+function gRange(){const g=mkData({ok:g=>new Set(g.rs).size>=3}),mx_=Math.max(...g.rs),mn=Math.min(...g.rs),ans=(mx_-mn)*g.step;g.hint={pts:[g.rs.indexOf(mx_),g.rs.indexOf(mn)],hline:mx_,hline2:mn};
+  return gp(g,`가장 ${g.sc.w[0]} 때와 가장 ${g.sc.w[1]} 때의 차는?`,valOpts(g,ans,[g.yMin+mx_*g.step]),vl(g,ans),`가장 높은 점과 가장 낮은 점의 값을 각각 읽고 빼 봐! ${vl(g,g.yMin+mx_*g.step)} − ${vl(g,g.yMin+mn*g.step)}`)}
+function gCountUp(){const up=Math.random()<.5,g=mkData({ok:g=>{const d=diffs(g);const c=d.filter(x=>up?x>0:x<0).length;return c>=1&&c<=4&&d.some(x=>up?x<=0:x>=0)}}),d=diffs(g),segs=d.map((x,i)=>i).filter(i=>up?d[i]>0:d[i]<0),ans=segs.length+'군데';g.hint={segs};
+  return gp(g,`${josa(g.yName,'이','가')} ${up?g.sc.w[2]:g.sc.w[3]} 구간은 모두 몇 군데?`,['1군데','2군데','3군데','4군데'],ans,`선분을 하나씩 보면서 오른쪽으로 갈수록 ${up?'올라가는':'내려가는'} 선분을 세어 봐!`)}
+function gTotal(){const g=mkData({ok:g=>g.rs[0]!==g.rs[g.rs.length-1]}),n=g.rs.length,a=g.v(0),b=g.v(n-1),ans=Math.abs(b-a),up=b>a;g.hint={pts:[0,n-1],hline:g.rs[0],hline2:g.rs[n-1]};
+  return gp(g,`${xf(g,g.xs[0])}부터 ${xf(g,g.xs[n-1])}까지 몇 ${g.unit} ${up?g.sc.w[4]:g.sc.w[5]}?`,valOpts(g,ans,[b]),vl(g,ans),`처음 점(${vl(g,a)})과 마지막 점(${vl(g,b)})만 비교하면 돼!`)}
+function gCompare(){const g=mkData({n:5,ok:g=>{const d=diffs(g).map(Math.abs);return new Set(d).size>=3}}),d=diffs(g).map(Math.abs);
+  let i,j;for(let t=0;t<30;t++){i=rnd(0,d.length-1);j=rnd(0,d.length-1);if(i!==j&&d[i]!==d[j])break}if(i===j||d[i]===d[j])return null;
+  const big=d[i]>d[j]?i:j;g.hint={segs:[i,j]};const a=segName(g,i),b=segName(g,j);
+  return gp(g,`${a}와 ${b} 중 변화가 더 큰 때는?`.replace(`${a}와`,josa(a,'과','와')),[a,b],segName(g,big),'두 선분 중 더 많이 기울어진 쪽이 변화가 커! 두 점의 값 차를 비교해 봐.')}
+function gTrend(){const kind=pickOne(['up','down','updown','downup']);
+  const g=mkData({n:5,rows:(R,n)=>{let r,rs=[];const k=rnd(1,n-2);
+    if(kind==='up'){r=rnd(1,3);rs=[r];for(let i=1;i<n;i++){r+=rnd(1,2);rs.push(r)}}
+    else if(kind==='down'){r=rnd(R-3,R-1);rs=[r];for(let i=1;i<n;i++){r-=rnd(1,2);rs.push(r)}}
+    else if(kind==='updown'){r=rnd(1,3);rs=[r];for(let i=1;i<n;i++){r+=i<=k?rnd(1,3):-rnd(1,3);rs.push(r)}}
+    else{r=rnd(R-3,R-1);rs=[r];for(let i=1;i<n;i++){r+=i<=k?-rnd(1,3):rnd(1,3);rs.push(r)}}return rs}});if(!g)return null;
+  const L={up:'계속 늘어났어요',down:'계속 줄어들었어요',updown:'늘어나다가 줄어들었어요',downup:'줄어들다가 늘어났어요'};
+  return gp(g,`${josa(g.yName,'은','는')} 전체적으로 어떻게 변했을까?`,shuffle(Object.values(L)),L[kind],'첫 점부터 마지막 점까지 선이 어떻게 움직이는지 손가락으로 따라가 봐!')}
+const HIP={'높은':'높았어요','큰':'컸어요','무거운':'무거웠어요','많은':'많았어요','긴':'길었어요'};
+const ieyo=v=>v+(hasBatchim(v)?'이에요':'예요');
+function gStatement(){const g=mkData({n:5,ok:g=>{const d=diffs(g);return new Set(g.rs).size>=4&&d.some(x=>x>0)&&d.some(x=>x<0)&&g.rs.filter(r=>r===Math.max(...g.rs)).length===1}});
+  const d=diffs(g),n=g.rs.length,at=i=>xf(g,g.xs[i]),hi=HIP[g.sc.w[0]]||'가장 컸어요',down=g.sc.w[5].replace('을까','어요'),up=g.sc.w[4].replace('을까','어요');
+  const mx_=g.rs.indexOf(Math.max(...g.rs)),Y=josa(g.yName,'이','가'),Yu=josa(g.yName,'은','는');
+  const ri=rnd(0,n-1),wi=[...Array(n).keys()].filter(i=>i!==mx_&&g.rs[i]!==g.rs[mx_]),ui=d.findIndex(x=>x>0),di=d.findIndex(x=>x<0);
+  const truth=[`${at(mx_)}에 ${Y} 가장 ${hi}`,`${at(ri)}의 ${Yu} ${ieyo(vl(g,g.v(ri)))}`,`${segName(g,di)}에 ${Y} ${down}`];
+  const lie=[`${at(pickOne(wi))}에 ${Y} 가장 ${hi}`,`${at(ri)}의 ${Yu} ${ieyo(vl(g,g.v(ri)+g.step*pickOne([-2,-1,1,2])))}`,`${segName(g,ui)}에 ${Y} ${down}`,`${segName(g,di)}에 ${Y} ${up}`];
+  const k=rnd(0,2),T=truth[k],ch=shuffle([T,...shuffle(lie).slice(0,3)]);
+  g.hint=k===0?{pts:[mx_]}:k===1?{pts:[ri],hline:g.rs[ri]}:{segs:[di]};
+  return gp(g,'그래프를 보고 바르게 말한 것은?',ch,T,'보기를 하나씩 그래프와 맞춰 봐. 가장 높은 점, 점의 값, 선분이 올라가는지 내려가는지 차례로 확인!')}
+function gOrder(){const ST=['가로·세로 눈금 정하기','세로 눈금 한 칸 정하기','점 찍기','선분으로 잇기','제목 쓰기'],k=rnd(0,3),ans=ST[k+1];
+  const ch=shuffle([ans,...shuffle(ST.filter(x=>x!==ans&&x!==ST[k])).slice(0,3)]);
+  return{q:`「${ST[k]}」 다음에 할 일은?`,fig:{text:'꺾은선그래프 그리는 순서를 떠올려 봐요.',w:0,h:0,items:[]},choices:ch,ans,hintMsg:'순서: '+ST.join(' → ')+' (필요하면 물결선도 넣어요)'}}
+function gWaveWhere(){const g=mkData({ok:g=>g.wave});g.wave=false;g.hint={wave:true};const a=`0과 ${vl(g,g.yMin)} 사이`;
+  return gp(g,'물결선을 넣는다면 어디에 넣을까?',shuffle([a,`가장 위 눈금 위`,`${xf(g,g.xs[0])}과 ${xf(g,g.xs[1])} 사이`.replace(/(\S+)과 /,(m,w)=>josa(w,'과','와')+' '),'그래프 오른쪽 끝']),a,`값이 하나도 없는 아래쪽, 즉 0과 첫 눈금(${vl(g,g.yMin)}) 사이를 줄이는 거야!`)}
 const QBANK={
- 1:[[g1Read,4],[g1Step,2],[g1Max,2],[g1Axis,1],[g1Find,2]],
- 2:[[g2Most,3],[g2Dir,2],[g2Flat,1],[g2Diff,2],[g2Mid,2],[g2Next,1]],
- 3:[[g3WaveStart,2],[g3WaveWhy,1],[g3WaveNeed,2],[g3Which,3],[()=>qOX(OX3),2]],
- 4:[[g4Plot,4],[g4Wrong,3],[g4Title,2],[g4Step,1],[()=>qOX(OX4),1]],
- 5:[[g1Read,1],[g2Most,2],[g2Mid,2],[g2Next,1],[g3Which,1],[g4Wrong,2],[g4Plot,2],[()=>qOX(OX5),2]]
+ 1:[[g1Read,4],[g1Step,2],[g1Max,2],[g1Axis,1],[g1Find,2],[gRange,1],[gStatement,1]],
+ 2:[[g2Most,3],[g2Dir,2],[g2Flat,1],[g2Diff,2],[g2Mid,2],[g2Next,1],[gCountUp,2],[gTotal,2],[gCompare,2],[gTrend,2]],
+ 3:[[g3WaveStart,2],[g3WaveWhy,1],[g3WaveNeed,2],[g3Which,3],[()=>qOX(OX3),2],[gWaveWhere,2],[gTrend,1]],
+ 4:[[g4Plot,4],[g4Wrong,3],[g4Title,2],[g4Step,1],[()=>qOX(OX4),1],[gOrder,2],[gStatement,1]],
+ 5:[[g1Read,1],[g2Most,2],[g2Mid,2],[g2Next,1],[g3Which,1],[g4Wrong,2],[g4Plot,2],[()=>qOX(OX5),2],[gStatement,2],[gCompare,1],[gTotal,1],[gTrend,1]]
 };
 let lastQ='';
 function makeProblem(stage){
@@ -1306,10 +1346,9 @@ function drawGraph(g,X,Y,W,H,hint,mark){
     if(hint&&g.hint&&g.hint.pts&&g.hint.pts.includes(i)){mx.strokeStyle=RED_;mx.lineWidth=2;mx.beginPath();mx.arc(p[0],p[1],7,0,7);mx.stroke()}});
   /* 정답 점(힌트) 과 학생이 찍은 점 */
   if(g.plotCol!=null){
-    if(hint&&g.hint){mx.strokeStyle=RED_;mx.lineWidth=2;mx.setLineDash([3,3]);mx.beginPath();mx.arc(cx(g.plotCol),ry(g.rs[g.plotCol]),7,0,7);mx.stroke();mx.setLineDash([])}
+    if(g.band){mx.fillStyle='rgba(120,200,140,.28)';mx.fillRect(Math.round(cx(g.plotCol)-cw/2)+1,ry(g.band[1]+.5),Math.round(cw)-1,ry(g.band[0]-.5)-ry(g.band[1]+.5))}
     if(mark!=null){const x=cx(g.plotCol),y=ry(mark);mx.strokeStyle='#e2604a';mx.lineWidth=1.5;mx.setLineDash([3,3]);mx.beginPath();mx.moveTo(px0,y);mx.lineTo(x,y);mx.stroke();mx.setLineDash([]);
-      mx.fillStyle='#e2604a';mx.beginPath();mx.arc(x,y,5,0,7);mx.fill();mx.fillStyle='#fff';mx.beginPath();mx.arc(x,y,2,0,7);mx.fill();
-      lab(vl(g,g.yMin+mark*g.step),Math.min(x+8,X+W-46),y-6,{size:12,color:'#c0392b'})}
+      mx.fillStyle='#e2604a';mx.beginPath();mx.arc(x,y,5,0,7);mx.fill();mx.fillStyle='#fff';mx.beginPath();mx.arc(x,y,2,0,7);mx.fill()}
     else lab('↕ 눌러서',cx(g.plotCol),ry(g.R)+14,{align:'center',size:11,color:'#c0392b'});
   }
   if(g.dragon&&pts[n-1]){const p=pts[n-1],hx=p[0]+2,hy=p[1]-9,dk='#5a1e12';
@@ -1361,7 +1400,9 @@ function drawFig(f,X,Y,W,H,hint){
   mx.restore();
   for(const l of labels){const q=l.q||P(l.p),z=l.badge?14:(l.size||16);if(l.badge){mx.beginPath();mx.arc(q[0],q[1],10,0,7);mx.fillStyle='#fffaf0';mx.fill();mx.lineWidth=2;mx.strokeStyle=l.c||K;mx.stroke()}txt(l.s,q[0],q[1]+z*.35,{size:z,align:'center',color:l.c||K})}
 }
-const hasBatchim=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0};
+const UNIT_B=[['°C',0],['km',0],['cm',0],['mm',0],['mL',0],['kg',1],['m',0],['g',1],['L',0]];
+const hasBatchim=w=>{w=String(w).replace(/[)\]\s]+$/,'');for(const [u,b] of UNIT_B)if(w.endsWith(u))return !!b;
+  const ch=w[w.length-1];if(/[0-9]/.test(ch))return '013678'.includes(ch);const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0};
 const hasB=hasBatchim;
 const josa=(w,a,b)=>w+(hasBatchim(w)?a:b);
 
@@ -1371,17 +1412,24 @@ const tcache=new Map(),pending=new Set();
 const [mc_,mg_]=mk(4,4);
 function measure(str,font){mg_.font=font;return mg_.measureText(str).width}
 function hexRGB(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]}
+/* 숫자는 6·8이 또렷한 글꼴로 따로 그려요 */
+const NUMF=sz=>'700 '+Math.round(sz*.86)+'px '+FM;
+function segs(str){return String(str).split(/(\d+)/).filter(Boolean)}
+function measureMix(str,size){return segs(str).reduce((a,t)=>a+measure(t,/^\d/.test(t)?NUMF(size):size+'px '+FK),0)}
 function txt(str,x,y,o={}){
-  const size=o.size||20,font=(o.mono?'700 ':'')+size+'px '+(o.mono?FM:FK),color=o.color||K;
+  str=String(str);
+  const size=o.size||20,font=(o.mono?'700 ':'')+size+'px '+(o.mono?FM:FK),color=o.color||K,mix=!o.mono&&/\d/.test(str);
   const key=font+'|'+color+'|'+str;let e=tcache.get(key);
   if(!e){
-    const ready=!document.fonts||document.fonts.check(font,str);
-    const w=Math.ceil(measure(str,font))+4,hgt=Math.ceil(size*1.5),base=Math.round(size*1.12);
-    const [c,g]=mk(Math.max(1,w),hgt);g.font=font;g.fillStyle=color;g.fillText(str,2,base);
+    const ready=!document.fonts||(document.fonts.check(font,str)&&(!mix||document.fonts.check(NUMF(size),'0123456789')));
+    const w=Math.ceil(mix?measureMix(str,size):measure(str,font))+4,hgt=Math.ceil(size*1.5),base=Math.round(size*1.12);
+    const [c,g]=mk(Math.max(1,w),hgt);g.fillStyle=color;
+    if(mix){let xx=2;for(const t of segs(str)){const f=/^\d/.test(t)?NUMF(size):font;g.font=f;g.fillText(t,xx,base);xx+=measure(t,f)}}
+    else{g.font=font;g.fillText(str,2,base)}
     const id=g.getImageData(0,0,c.width,c.height),d=id.data,[r,gg,b]=hexRGB(color);
     for(let i=0;i<d.length;i+=4){if(d[i+3]>110){d[i]=r;d[i+1]=gg;d[i+2]=b;d[i+3]=255}else d[i+3]=0}
     g.putImageData(id,0,0);e={c,base,w:w-4};
-    if(ready)tcache.set(key,e);else if(!pending.has(key)&&document.fonts){pending.add(key);document.fonts.load(font,str).then(()=>pending.delete(key),()=>{})}
+    if(ready)tcache.set(key,e);else if(!pending.has(key)&&document.fonts){pending.add(key);Promise.all([document.fonts.load(font,str),mix?document.fonts.load(NUMF(size),'0123456789'):0]).then(()=>pending.delete(key),()=>{})}
   }
   const dx=o.align==='center'?x-e.w/2:o.align==='right'?x-e.w:x;
   mx.drawImage(e.c,Math.round(dx-2),Math.round(y-e.base));
@@ -1433,19 +1481,19 @@ const TRAINERS=[
   before:['마루: 이 길은 마을로 바로 가는 지름길이야.','꺾은선그래프를 직접 그릴 줄 아는지 보자!'],after:['마루: 점 하나하나 정확하구나. 마을로 가서 구름 탑에 도전해 봐!']},
  {id:'k5',keeper:5,map:'town',name:'탑 안내원 그라프',short:'그라프',x:21,y:17,ax:22,ay:16,adir:'down',dir:'down',range:0,spr:LEADER,noBattle:true,opens:'구름 탑 광장',
   before:[],after:['그라프: 도형 섬까지 보낸 도움 요청 불빛을 보고 와 준 거지? 정말 고마워.','구름 탑 꼭대기에 꺾은선 드래곤이 있어. 드래곤의 몸은 커다란 꺾은선그래프야!']},
- {id:'z1',rec:1,map:'town',name:'장난꾸러기 솔',short:'솔',x:8,y:22,dir:'left',range:3,spr:T1,stages:[1],team:[['sujik',16]],
+ {id:'z1',rec:1,map:'town',name:'장난꾸러기 솔',short:'솔',x:8,y:22,dir:'left',range:4,spr:T1,stages:[1],team:[['sujik',16]],
   before:['솔: 이 쪽지? 바람에 날아온 걸 주웠지!','돌려받고 싶으면 그래프 문제로 이겨 봐!'],after:['솔: 졌다! 쪽지는 돌려줄게.']},
- {id:'z2',rec:2,map:'town',name:'낚시꾼 여울',short:'여울',x:6,y:13,dir:'right',range:3,spr:T2,stages:[2],team:[['pyeong',18]],
+ {id:'z2',rec:2,map:'town',name:'낚시꾼 여울',short:'여울',x:6,y:13,dir:'right',range:4,spr:T2,stages:[2],team:[['pyeong',18]],
   before:['여울: 강물에 떠내려온 쪽지를 건졌어!','그래프 승부에서 이기면 줄게!'],after:['여울: 잘하는구나! 쪽지 여기 있어.']},
- {id:'z3',rec:3,map:'town',name:'꼬마 정원사 새싹',short:'새싹',x:35,y:10,dir:'right',range:3,spr:T1,stages:[3],team:[['sadari',20]],
+ {id:'z3',rec:3,map:'town',name:'꼬마 정원사 새싹',short:'새싹',x:35,y:10,dir:'right',range:4,spr:T1,stages:[3],team:[['sadari',20]],
   before:['새싹: 해바라기 사이에서 쪽지를 찾았어.','나랑 먼저 겨뤄 보자!'],after:['새싹: 와, 대단해! 쪽지 받아.']},
- {id:'z4',rec:4,map:'town',name:'목동 보리',short:'보리',x:33,y:24,dir:'up',range:3,spr:T2,stages:[4],team:[['jiksa',22]],
+ {id:'z4',rec:4,map:'town',name:'목동 보리',short:'보리',x:33,y:24,dir:'up',range:4,spr:T2,stages:[4],team:[['jiksa',22]],
   before:['보리: 아기 몬스터가 물고 온 쪽지야.','그래프를 잘 그리는지 보고 돌려줄게!'],after:['보리: 정확하구나! 쪽지 돌려줄게.']},
  {id:'t1',name:'탑의 기사 눈금',short:'눈금',x:1,y:8,dir:'right',range:8,spr:T1,stages:[3,4,5],team:[['giul',32],['jiksa',34]],
   before:['눈금: 구름 탑에 들어온 탐험가구나!','그래프를 얼마나 잘 읽는지 보자!'],after:['눈금: 졌다… 눈금 한 칸까지 정확하네.']},
  {id:'t2',name:'탑의 기사 꺾쇠',short:'꺾쇠',x:9,y:5,dir:'left',range:8,spr:T2,stages:[4,5],team:[['mareum',34],['sadari',34]],
   before:['꺾쇠: 선분이 가파를수록 무슨 뜻일까?','헷갈리면 나한테 질 거야!'],after:['꺾쇠: 같은 시간 동안 변한 양을 비교하는구나… 내가 졌어.']},
- {id:'leader',name:'꺾은선 드래곤',short:'드래곤',x:5,y:2,dir:'down',range:2,spr:DRAGON_SPR,stages:[5],team:[['gisa',70]],leader:true,dragon:true,
+ {id:'leader',name:'꺾은선 드래곤',short:'드래곤',x:5,y:2,dir:'down',range:2,spr:DRAGON_SPR,stages:[5],team:[['gisa',60],['gisa',70],['gisa',90]],leader:true,dragon:true,
   before:['꺾은선 드래곤: 크르릉! 관측 기록을 뒤죽박죽 만든 건 바로 나다!','내 몸은 커다란 꺾은선그래프. 말하는 구간을 정확히 찾아 공격해 보아라!'],
   after:['꺾은선 드래곤: 크르… 내 꺾은선을 완벽하게 읽다니!','사실 내 먹구름 때문에 섬의 네 정령이 돌 속에 잠들어 버렸지… 미안하구나.','관측소가 다시 움직이면 정령들도 깨어날 거다. 정령의 돌을 찾아가 보아라.','드래곤이 얌전해지자 구름이 걷히고 하늘이 맑게 개었다.','맑음 배지를 받았다!']}
 ];
@@ -1581,7 +1629,7 @@ function updateHud(){
   const r=S.hp/S.maxHp,el=$('#hpFill');el.style.width=Math.max(0,r*100)+'%';el.className=r<=.25?'crit':r<=.5?'low':'';
   $('#hpNum').textContent=S.hp+'/'+S.maxHp;
   {const zz=S.map==='town'?zoneAt(S.x,S.y):0;$('#meta').textContent=(zz>=1&&zz<=4&&!S.fixed.includes(zz)?`기록 ${recCount(zz)}/5 · `:'')+`관측소 ${S.fixed.length}/4 · 도감 ${S.dex.length}/${SPECIES.length}`+(S.badge?' · 맑음 배지':'')}
-  const it=S.items||{};$('#coinNum').textContent='별조각 '+(S.coins||0);$('#eraserBtn').textContent='지우개 '+(it.eraser||0);$('#potionBtn').textContent='물약 '+(it.potion||0);
+  const it=S.items||{};$('#coinNum').textContent='별조각 '+(S.coins||0);$('#eraserBtn').textContent='지우개 '+(it.eraser||0);$('#potionBtn').textContent='물약 '+(it.potion||0);$('#magBtn').textContent='돋보기 '+(it.mag||0);$('#netBtn').textContent='그물 '+(it.net||0);$('#magBtn').disabled=!(it.mag>0);$('#netBtn').disabled=!(it.net>0);
   $('#eraserBtn').disabled=!(it.eraser>0);$('#potionBtn').disabled=!(it.potion>0);
 }
 
@@ -1735,8 +1783,11 @@ function drawBattle(now){
     R(bx,x-9,y-3,13,1,colors[1]);
   }
   R(bx,4,2,76,30,'#fff8dc');R(bx,84,63,71,28,'#fff8dc');
+  if(B.trainer&&B.trainer.dragon){const lv=B.ti;bx.fillStyle=`rgba(40,20,60,${.35+lv*.12})`;bx.fillRect(0,0,160,144);
+    if(!RM){bx.fillStyle='rgba(190,200,255,.5)';const fr=Math.floor(now/50);for(let k=0;k<14+lv*8;k++){const h=hash(k,fr%911,7),x=h%160,y=(h>>8)%100;bx.fillRect(x,y,1,4)}
+      const cyc=now%(2600-lv*600);if(cyc<120){bx.fillStyle=`rgba(255,250,210,${.6-cyc/300})`;bx.fillRect(0,0,160,144);bx.fillStyle='#fff6c0';let lx=20+((Math.floor(now/2600)*37)%120),ly=0;for(let k=0;k<6;k++){const nx=lx+rnd(-8,8);bx.fillRect(Math.min(lx,nx),ly,Math.abs(nx-lx)+2,9);lx=nx;ly+=9}}}}
   const blink=B.blinkUntil>now&&Math.floor(now/70)%2;
-  if(!blink&&B.eDrop<44){bx.save();bx.beginPath();bx.rect(92,0,68,52);bx.clip();{const ms=monsterSprite(B.sp,false,B.kind==='wild'&&B.shiny);bx.drawImage(ms,128-Math.round(ms.width/2)+Math.round(B.eOff),Math.max(0,50-ms.height)+Math.round(B.eDrop))};bx.restore()}
+  if(!blink&&B.eDrop<44){bx.save();bx.beginPath();const DR=B.trainer&&B.trainer.dragon;bx.rect(DR?80:92,0,DR?80:68,DR?60:52);bx.clip();{const ms=monsterSprite(B.sp,false,B.kind==='wild'&&B.shiny),sc=DR?1.15+B.ti*.08:1,w=Math.round(ms.width*sc),h=Math.round(ms.height*sc),bob=DR&&!RM?Math.round(Math.sin(now/300)*2):0;bx.drawImage(ms,128-Math.round(w/2)+Math.round(B.eOff),Math.max(-8,(DR?56:50)-h)+Math.round(B.eDrop)+bob,w,h)};bx.restore()}
   if(B.kind==='wild'&&B.shiny&&B.eDrop<44){for(let k=0;k<4;k++){const ph=(now/400+k*.25)%1,on=ph<.5;if(!on)continue;const sx=108+((k*29)%44)+Math.round(B.eOff),sy=6+((k*17)%36);R(bx,sx,sy-2,1,5,'#fff6c8');R(bx,sx-2,sy,5,1,'#fff6c8');R(bx,sx,sy,1,1,'#ffd84a')}}
   {const hb=art(S.gender==='girl'?'characters/heroine_back':'characters/hero_back');if(hb)bx.drawImage(hb,(B.partner?18:36)-Math.round(hb.width/2)+Math.round(B.pOff),96-hb.height);else{const f=meHero().up[0],sc=f.height<=16?2:1;bx.drawImage(f,0,0,f.width,f.height,(B.partner?18:36)-f.width*sc/2+Math.round(B.pOff),96-f.height*sc,f.width*sc,f.height*sc)}}
   if(B.partner){const ms=monsterSprite(SPMAP[B.partner],false,S.mons[B.partner]&&S.mons[B.partner].shiny),w=ms.width,h=ms.height,x=Math.round(62-w/2+B.pOff+B.aOff),y=98-h;bx.save();bx.translate(x+w,y);bx.scale(-1,1);bx.drawImage(ms,0,0);bx.restore()}
@@ -1753,22 +1804,26 @@ function answerRect(i,count){
 function drawQuestionCard(){
   const {p}=B;
   const ink='#263e47',paper='#fffbed',mint='#c4e9d4';
-  R(mx,0,0,320,288,ink);
+  R(mx,0,0,320,288,B.trainer&&B.trainer.dragon?['#3a2440','#4a1e34','#5a1420'][B.ti]||ink:ink);
+  if(B.trainer&&B.trainer.dragon&&!RM&&Math.floor(performance.now()/1700)%5===0&&performance.now()%1700<90){mx.fillStyle='rgba(255,250,220,.35)';mx.fillRect(0,0,320,288)}
   const portrait=monsterSprite(B.sp,false,B.shiny);
   mx.drawImage(portrait,5,1,25,25);
-  const progress=B.practice||B.kind==='exam'||B.ws?B.qn+'/'+B.max:B.turns?'남은 문제 '+Math.max(0,B.turns-B.qn+1):'문제 '+B.qn;
+  const progress=B.trainer&&B.trainer.dragon?`드래곤 ${B.ti+1}/3단계`:B.practice||B.kind==='exam'||B.ws?B.qn+'/'+B.max:B.turns?'남은 문제 '+Math.max(0,B.turns-B.qn+1):'문제 '+B.qn;
   const status=(B.hint?'힌트 · ':'')+progress;
   const available=265-measure(status,'13px '+FK);
   const size=Math.min(17,Math.floor(17*available/Math.max(1,measure(p.q,'17px '+FK))));
   txt(p.q,34,20,{size,color:paper});
   txt(status,309,19,{size:13,color:mint,align:'right'});
   R(mx,6,30,308,166,paper);
-  if(p.graph){if(p.connect)p.graph.lineN=B.conn||0;drawGraph(p.graph,12,31,296,163,B.hint,B.mark)}
-  else if(p.fig.w)drawFig(p.fig,12,31,296,163,B.hint);
+  const hintOn=B.hint&&p.hintMsg,gh=hintOn?124:163;
+  if(p.graph){if(p.connect)p.graph.lineN=B.conn||0;drawGraph(p.graph,12,31,296,gh,B.hint,B.mark)}
+  else if(p.fig.w)drawFig(p.fig,12,31,296,gh,B.hint);
   else{
     const lines=wrap(p.fig.text||'',252,19);
-    lines.forEach((line,i)=>txt(line,160,120+(i-(lines.length-1)/2)*25,{size:19,align:'center',color:ink}));
+    lines.forEach((line,i)=>txt(line,160,(hintOn?100:120)+(i-(lines.length-1)/2)*25,{size:19,align:'center',color:ink}));
   }
+  if(hintOn){let sz=14,hl=wrap('힌트 · '+p.hintMsg,284,sz);while(hl.length>2&&sz>11){sz--;hl=wrap('힌트 · '+p.hintMsg,284,sz)}hl=hl.slice(0,3);
+    R(mx,8,157,304,37,'#ffe9a8');R(mx,8,157,304,2,'#e0a030');hl.forEach((l,i)=>txt(l,14,157+(37-hl.length*(sz+3))/2+sz+i*(sz+3),{size:sz,color:'#5a3a10'}))}
   p.choices.forEach((label,i)=>{
     const {x,y,w,h}=answerRect(i,p.choices.length),selected=i===B.cursor;
     R(mx,x,y,w,h,selected?mint:'#eae8d7');
@@ -1801,8 +1856,8 @@ function drawBattleUI(now){
   const showExpr=B.p&&(B.phase==='choose'||B.showExpr);
   if(showExpr){const e=exprText(B.p,B.reveal);txt(e,20,225,{size:measure(e,'17px '+FK)>284?13:17,color:B.reveal?'#208040':K})}
   if(B.msg){
-    const lines=wrap(B.msg,284,18).slice(0,showExpr?2:3);
-    lines.forEach((l,i)=>txt(l,20,(showExpr?252:226)+i*(showExpr?24:26),{size:18}));
+    let msz=18,lines=wrap(B.msg,284,msz);while(lines.length>(showExpr?2:3)&&msz>13){msz--;lines=wrap(B.msg,284,msz)}lines=lines.slice(0,showExpr?2:3);
+    lines.forEach((l,i)=>txt(l,20,(showExpr?252:226)+i*(showExpr?24:26),{size:msz}));
   }
 }
 function drawDialog(now){
@@ -2016,7 +2071,11 @@ async function propTalk(p){
   if(p.kind==='pc'){await say(['컴퓨터를 켰다.','몬스터 도감과 풀이 기록을 열어 볼까?']);openDex();return}if(PROP_TEXT[p.kind])say(PROP_TEXT[p.kind])}
 let momMet=false;
 /* ===== 별조각·도구 (MathsHero의 코인·물약 아이디어) ===== */
-const SHOP=[{id:'eraser',name:'지우개',price:8,desc:'배틀에서 틀린 보기 하나를 지워요. (시험에서는 못 써요)'},{id:'potion',name:'회복 물약',price:6,desc:'언제든 체력을 25 회복해요. 배틀 중에도 써요.'}];
+const SHOP=[
+ {id:'eraser',name:'지우개',price:8,desc:'틀린 보기 2개를 한 번에 지워요. 점 찍기 문제에서는 정답 근처 3칸만 남겨 줘요. (시험에서는 못 써요)'},
+ {id:'mag',name:'돋보기',price:5,desc:'틀리기 전에 힌트를 미리 봐요. 체력도 안 줄고 데미지도 그대로예요.'},
+ {id:'potion',name:'회복 물약',price:6,desc:'체력을 절반(최소 30)만큼 회복해요. 배틀 중에도 써요.'},
+ {id:'net',name:'포획 그물',price:12,desc:'야생 몬스터의 체력이 절반 이하일 때 던지면 바로 잡아요. (전설·희귀 몬스터는 ⅓ 이하)'}];
 function addCoins(n){S.coins=(S.coins||0)+n}
 let toastT=0;function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,1800)}
 /* 그래프 선생님: 단원 내용을 그림과 함께 알려 줘요 */
@@ -2025,7 +2084,7 @@ function miniGraph(o){
   const cx=i=>L+(i+.5)*(W-L-Rr)/n,ry=v=>H-Bm-wg-(v-yMin)/step*((H-Bm-wg-T)/rows);
   let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px;display:block;margin:8px auto;background:#fffdf4;border:2px solid #384555;border-radius:8px" font-family="Do Hyeon,sans-serif">`;
   if(o.bars){for(let i=0;i<n;i++)g+=`<rect x="${cx(i)-11}" y="${ry(vals[i])}" width="22" height="${H-Bm-ry(vals[i])}" fill="#f2b22e" stroke="#384555"/>`}
-  for(let r=0;r<=rows;r++){const y=ry(yMin+r*step);g+=r%5===0?`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#a89a7c" stroke-width="1.5"/>`:`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e2d8c0"/>`;if(r%(o.every||1)===0)g+=`<text x="${L-5}" y="${y+4}" font-size="11" text-anchor="end" fill="#263e47">${yMin+r*step}</text>`}
+  for(let r=0;r<=rows;r++){const y=ry(yMin+r*step);g+=r%5===0?`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#a89a7c" stroke-width="1.5"/>`:`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e2d8c0"/>`;if(r%(o.every||1)===0)g+=`<text x="${L-5}" y="${y+4}" font-size="10" font-weight="700" font-family="IBM Plex Mono,monospace" text-anchor="end" fill="#263e47">${yMin+r*step}</text>`}
   for(let i=0;i<n;i++)g+=`<text x="${cx(i)}" y="${H-Bm+15}" font-size="11" text-anchor="middle" fill="#263e47">${o.xs[i]}</text>`;
   g+=`<polyline points="${L},${T-6} ${L},${H-Bm} ${W-Rr},${H-Bm}" fill="none" stroke="#263e47" stroke-width="2"/>`;
   if(wg){const x0=L-7,x1=W-Rr+2,yc=H-Bm-wg/2,wv=o2=>{let d='';for(let x=x0;x<=x1;x+=2)d+=(x===x0?'M':'L')+x+','+(yc+o2+Math.sin((x-x0)/9*Math.PI*2)*1.8).toFixed(1);return d};
@@ -2073,21 +2132,38 @@ function openShop(){
   $('#sheet').querySelector('.shop').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const it=SHOP.find(x=>x.id===b.dataset.buy);if((S.coins||0)<it.price)return;
     S.coins-=it.price;S.items[it.id]=(S.items[it.id]||0)+1;sfx('select');save();openShop()};
 }
+function itemReady(name){
+  if(!(mode==='battle'&&B&&B.phase==='choose')){toast(`${name}는 배틀에서 문제를 풀 때 써요.`);return false}
+  if(B.kind==='exam'){toast('박사 시험에서는 도구를 쓸 수 없어요!');return false}return true}
 function useEraser(){
-  if(!(S.items.eraser>0))return;
-  if(!(mode==='battle'&&B&&B.phase==='choose')){toast('지우개는 배틀에서 문제를 풀 때 써요.');return}
-  if(B.kind==='exam'){toast('박사 시험에서는 도구를 쓸 수 없어요!');return}
+  if(!(S.items.eraser>0)||!itemReady('지우개'))return;
   if(B.erased){toast('이 문제에는 이미 지우개를 썼어요.');return}
+  if(B.p.connect){toast('선 잇기에는 지우개가 필요 없어요. 왼쪽부터 차례로 이어요!');return}
+  if(B.p.plot){const g=B.p.graph,a=B.p.plot.ansR,lo=Math.max(0,Math.min(g.R-2,a-rnd(0,2)));g.band=[lo,lo+2];B.erased=true;S.items.eraser--;sfx('cursor');toast('지우개로 지웠어요! 초록 칸 3칸 안에 정답이 있어요.');save();return}
   if(B.p.choices.length<=2){toast('보기가 2개뿐이라 지울 수 없어요.');return}
-  const wrong=B.p.choices.filter(c=>c!==B.p.ans);const del=pickOne(wrong);B.p.choices=B.p.choices.filter(c=>c!==del);B.erased=true;
-  if(B.cursor>=B.p.choices.length)B.cursor=0;S.items.eraser--;sfx('cursor');toast(`지우개로 「${del}」을(를) 지웠어요!`);save();
+  const wrong=shuffle(B.p.choices.filter(c=>c!==B.p.ans)).slice(0,B.p.choices.length>=4?2:1);
+  B.p.choices=B.p.choices.filter(c=>!wrong.includes(c));B.erased=true;
+  if(B.cursor>=B.p.choices.length)B.cursor=0;S.items.eraser--;sfx('cursor');toast(`지우개로 보기 ${wrong.length}개를 지웠어요!`);save();
+}
+function useMag(){
+  if(!(S.items.mag>0)||!itemReady('돋보기'))return;
+  if(B.hint){toast('이미 힌트가 보이고 있어요.');return}
+  B.hint=true;S.items.mag--;sfx('sparkle');toast('돋보기로 힌트를 살펴봐요!');save();
+}
+function useNet(){
+  if(!(S.items.net>0)||!itemReady('포획 그물'))return;
+  if(B.kind!=='wild'){toast('그물은 야생 몬스터에게만 던질 수 있어요.');return}
+  const lim=B.sp.rarity==='legend'||B.sp.rarity==='rare'?1/3:1/2;
+  if(B.hp>B.max*lim){toast(`아직 너무 쌩쌩해요! 체력이 ${lim<.5?'⅓':'절반'} 이하일 때 던져요.`);return}
+  S.items.net--;save();B.phase='busy';B.res('net');
 }
 function usePotion(){
   if(!(S.items.potion>0))return;
   if(mode==='battle'&&!(B&&B.phase==='choose')){toast('문제를 고를 때 마실 수 있어요.');return}
   if(mode!=='walk'&&mode!=='battle'){return}
   if(S.hp>=S.maxHp){toast('체력이 이미 가득 찼어요.');return}
-  S.items.potion--;S.hp=Math.min(S.maxHp,S.hp+25);if(mode!=='battle')shownHp=S.hp;sfx('heal');toast('회복 물약을 마셨다! 체력 +25');save();
+  const h=Math.max(30,Math.ceil(S.maxHp/2)),before=S.hp;
+  S.items.potion--;S.hp=Math.min(S.maxHp,S.hp+h);if(mode!=='battle')shownHp=S.hp;sfx('heal');toast(`회복 물약을 마셨다! 체력 +${S.hp-before}`);save();
 }
 /* 문제 유형별 첫 시도 기록 (선생님용) */
 const typeLabel=p=>(p.stage?p.stage+'단계 · ':'')+p.q.replace(/변 [ㄱ-ㅎ]{2}/g,'변 □□').replace(/\d+(\.\d+)?/g,'□');
@@ -2191,11 +2267,15 @@ function arrive(){
     if(t==='m')return changeMap('town',17,32,'down');
   }else{
     if(t==='M')return exitGym();
-    const n=npcs.find(n=>n.map===S.map&&!n.talk&&!n.beaten&&sees(n));if(n){held=null;spotted(n,false);return}
+    const n=npcs.find(n=>n.map===S.map&&!n.talk&&!n.beaten&&sees(n));if(n){held=null;if(n.noBattle){n.cdir=dirTo(n.cx,n.cy,S.x,S.y);n.bang=true;sfx('alert');setTimeout(()=>{n.bang=false;stepAside(n)},RM?150:600);mode='busy'}else spotted(n,false);return}
   }
   save();
 }
-function sees(n){const [dx,dy]=DIRS[n.cdir];let x=n.cx,y=n.cy;for(let i=0;i<n.range;i++){x+=dx;y+=dy;if(x===S.x&&y===S.y)return true;const m=MAPS[S.map];if(!m.walk.has(tileAt(m,x,y))||npcAt(x,y))return false}return false}
+/* 트레이너는 마주치면(바라보는 방향 시야 또는 바로 옆) 느낌표를 띄우고 다가와요. 문지기는 관측소를 고친 뒤부터 */
+function canFight(n){if(n.quest||n.shop||n.tutor||n.exam||n.talk)return false;if(n.keeper)return keeperReady(n.keeper);return n.range>0||!!n.team}
+function sees(n){if(!canFight(n))return false;
+  if(Math.abs(n.cx-S.x)+Math.abs(n.cy-S.y)===1){n.cdir=dirTo(n.cx,n.cy,S.x,S.y);return true}
+  const [dx,dy]=DIRS[n.cdir];let x=n.cx,y=n.cy;for(let i=0;i<Math.max(n.range,n.keeper?2:0);i++){x+=dx;y+=dy;if(x===S.x&&y===S.y)return true;const m=MAPS[S.map];if(!m.walk.has(tileAt(m,x,y))||npcAt(x,y))return false}return false}
 
 /* ================= 대화 ================= */
 function say(lines){
@@ -2348,7 +2428,7 @@ async function runBattle(o){
   await tween(v=>wipe=v,0,1,420);
   shownHp=S.hp;
   /* 레벨이 올라도 배틀이 한 방에 끝나지 않도록, 상대 체력을 '맞혀야 하는 문제 수'에 맞춰요 */
-  const H=8+2*(S.lv-1)+3,mul=o.kind==='boss'?(o.trainer&&o.trainer.dragon?4.2:3):o.kind==='trainer'?2.6:o.sp&&o.sp.rarity==='legend'?3.2:o.sp&&o.sp.rarity==='rare'?2.2:1.6;
+  const H=8+2*(S.lv-1)+3,mul=o.kind==='boss'?(o.trainer&&o.trainer.dragon?3.6:3.4):o.kind==='trainer'?3.4:o.sp&&o.sp.rarity==='legend'?4.6:o.sp&&o.sp.rarity==='rare'?3.3:2.5;
   const QZ=o.kind==='quest'||o.kind==='exam';if(QZ)o.score=0;
   const scale=hp=>QZ?hp:Math.max(hp,Math.round(H*mul));
   if(o.team)o.team=o.team.map(t=>({...t,hp:scale(t.hp)}));else o.hp=scale(o.hp);
@@ -2366,7 +2446,7 @@ async function runBattle(o){
     if(FLEE.includes(sp0.id))await bmsg('겁이 많은 몬스터다! 한 번이라도 틀리면 도망칠 거야!',1500);
     if(o.turns)await bmsg(`${o.turns}문제 안에 쓰러뜨려야 잡을 수 있어!`,1500);
   }else{
-    if(o.trainer.dragon){await bmsg('꺾은선 드래곤이 날개를 활짝 펼쳤다!');await bmsg('드래곤의 몸은 꺾은선그래프! 말하는 구간의 선분을 눌러 공격해!',1900)}
+    if(o.trainer.dragon){B.shakeUntil=performance.now()+(RM?0:800);sfx('alert');await bmsg('쿠르르릉… 구름 탑이 흔들린다!',1300);await bmsg('꺾은선 드래곤이 날개를 활짝 펼쳤다!',1300);await bmsg('드래곤은 3단계로 변신해! 1단계: 몸의 꺾은선에서 말하는 구간(선분)을 눌러 공격해!',2200)}
     else{await bmsg(`${josa(o.trainer.name,'이','가')} 승부를 걸어왔다!`);
     await bmsg(`${josa(o.trainer.short,'의','의')} 몬스터는 ${team.length}마리! ${o.kind==='boss'?'난이도 ★★★★ 그래프 종합 문제가 나온다!':o.trainer.rec?'난이도 ★☆☆☆':'난이도 ★★★☆'}`,1500);
     await bmsg(`${josa(o.trainer.short,'은','는')} ${josa(sp0.name,'을','를')} 내보냈다!`)}
@@ -2374,11 +2454,12 @@ async function runBattle(o){
   if(pid&&!QZ){await bmsg(`가라, ${SPMAP[pid].name}!`,900)}
   while(true){
     const st=o.kind==='boss'&&B.ti===team.length-1?5:o.stages?pickOne(o.stages):(o.stage||1);
-    B.p=o.gens?o.gens[B.qn]():o.gen?o.gen():o.kind==='boss'?dragonProblem():makeProblem(st);B.hint=false;B.reveal=false;B.showExpr=false;B.cursor=0;B.qStart=0;B.qn++;B.erased=false;B.recd=false;B.mark=null;B.conn=0;let retried=false;
+    B.p=o.gens?o.gens[B.qn]():o.gen?o.gen():o.trainer&&o.trainer.dragon?dragonProblem(B.ti):makeProblem(st);B.hint=false;B.reveal=false;B.showExpr=false;B.cursor=0;B.qStart=0;B.qn++;B.erased=false;B.recd=false;B.mark=null;B.conn=0;let retried=false;
     let solved=false;
     while(!solved){
       if(!B.qStart)B.qStart=performance.now();
       const i=await choose();
+      if(i==='net'){B.showExpr=false;sfx('select');await bmsg('포획 그물을 힘껏 던졌다!',1000);B.hp=0;B.shownE=0;break}
       if(i==='flee'){B.showExpr=false;await bmsg(QZ?'잠깐 쉬었다 하자!':'무사히 도망쳤다!',1100);return endBattle('flee')}
       if(B.p.plot&&B.mark==null){toast('먼저 그래프의 노란 세로줄을 눌러 점을 찍어요! (키보드는 ↑↓)');continue}
       if(B.p.connect&&B.conn<B.p.graph.xs.length-1){connectNext();if(B.conn<B.p.graph.xs.length-1){B.phase='choose';continue}}
@@ -2395,7 +2476,7 @@ async function runBattle(o){
       }else if(QZ){
         S.wrong++;sfx('wrong');retried=true;B.hint=true;
         if(!/^(가|나|다|라|마|O |X )/.test(B.p.choices[0]))B.p.choices=shuffle(B.p.choices);
-        B.showExpr=false;await bmsg(`「${v}」은(는) 아니야. 힌트: `+B.p.hintMsg,4200);B.showExpr=true;
+        B.showExpr=false;await bmsg(`「${v}」은(는) 아니야. 아래 힌트를 보고 다시 골라 봐!`,1600);B.showExpr=true;
       }else if(v===B.p.ans){
         S.correct++;solved=true;B.reveal=true;B.hint=false;sfx('correct');setTimeout(()=>sfx('hit'),280);
         const secs=(performance.now()-B.qStart)/1000,tx=B.tExtra;B.streak=retried?0:B.streak+1;
@@ -2421,14 +2502,14 @@ async function runBattle(o){
         S.wrong++;S.streakAll=0;sfx('wrong');setTimeout(()=>sfx('hurt'),300);retried=true;B.streak=0;
         if(o.kind==='wild'&&FLEE.includes(B.sp.id)){B.showExpr=false;B.hint=false;await bmsg(`「${v}」은(는) 아니야!`,1000);await tween(v2=>B.eOff=v2*90,0,1,400);await bmsg(`앗! ${josa(B.sp.name,'이','가')} 도망쳤다! 다음엔 한 번에 맞혀 보자.`,1700);return endBattle('fled')}
         const rg=o.kind==='boss'?[8,12]:o.kind==='trainer'?[6,9]:B.sp.rarity==='rare'||B.sp.rarity==='legend'?[5,8]:B.sp.zone>=3?[5,8]:B.sp.zone===2?[5,7]:[4,6];
-        let edmg=rnd(rg[0],rg[1]),fur='';if(tk==='guard'){edmg=Math.max(1,edmg-2);fur=' (방어 특기로 -2)'}
+        let edmg=rnd(rg[0],rg[1])+Math.floor((S.lv-1)*.8)+(o.kind==='boss'?B.ti*2:0),fur='';if(tk==='guard'){edmg=Math.max(1,edmg-2);fur=' (방어 특기로 -2)'}
         S.hp=Math.max(0,S.hp-edmg);updateHud();
         B.shakeUntil=performance.now()+(RM?0:380);
         B.pops.push({t:'-'+edmg,x:110,y:150,t0:performance.now(),c:'#d84830'});
         B.showExpr=false;await bmsg(`「${v}」은(는) 아니야! ${josa(B.sp.name,'의','의')} 반격! ${edmg}의 데미지!${fur}`,1600);
         if(S.hp<=0){B.showExpr=false;B.hint=false;await bmsg('체력이 바닥났다… 눈앞이 캄캄해졌다!',1700);return endBattle('lose')}
         B.hint=true;if(!/^(가|나|다|라|마|O |X )/.test(B.p.choices[0]))B.p.choices=shuffle(B.p.choices);
-        await bmsg('힌트: '+B.p.hintMsg,4200);B.showExpr=true;
+        await bmsg('아래 노란 힌트를 보고 다시 골라 봐!',1400);B.showExpr=true;
       }
     }
     if(B.hp<=0&&QZ){B.showExpr=false;sfx('victory');await tween(v=>B.eDrop=v,0,44,380);await bmsg(o.kind==='exam'?'시험 끝!':'모두 해결했다!',1300);return endBattle('win')}
@@ -2438,9 +2519,12 @@ async function runBattle(o){
       await bmsg(`${josa(B.sp.name,'은','는')} 쓰러졌다!`,1200);
       if(B.ti<team.length-1){
         B.ti++;const nx=team[B.ti];B.sp=nx.sp;B.hp=B.max=B.shownE=nx.hp;B.eOff=80;B.eDrop=0;B.blinkUntil=0;
-        await bmsg(`${josa(o.trainer.short,'은','는')} ${josa(nx.sp.name,'을','를')} 내보냈다!`,1100);
-        await tween(v=>B.eOff=80*(1-v),0,1,420);
-        if(B.ti===team.length-1&&team.length>2)await bmsg('마지막 몬스터다! 힘내!',1000);
+        if(o.trainer.dragon){B.eDrop=0;B.eOff=0;B.phaseFx=performance.now();sfx('alert');B.shakeUntil=performance.now()+(RM?0:900);for(let k=0;k<4;k++){flash=1;await sleep(RM?20:60);flash=0;await sleep(RM?20:90)}
+          if(B.ti===1){await bmsg('크르르… 드래곤이 다시 일어났다!',1300);await bmsg('2단계: 드래곤이 먹구름을 불러 모았다! 이제 그래프의 값을 정확히 읽어야 해!',2200)}
+          else{await bmsg('크아아앙! 드래곤이 마지막 힘을 끌어모았다!',1400);await bmsg('3단계: 하늘이 번쩍인다! 드래곤의 그래프에 빠진 점을 찍고, 구간을 찾아 마지막 일격을!',2400)}}
+        else{await bmsg(`${josa(o.trainer.short,'은','는')} ${josa(nx.sp.name,'을','를')} 내보냈다!`,1100);
+        await tween(v=>B.eOff=80*(1-v),0,1,420);}
+        if(B.ti===team.length-1&&team.length>2&&!o.trainer.dragon)await bmsg('마지막 몬스터다! 힘내!',1000);
         continue;
       }
       sfx('victory');await bmsg(o.trainer.dragon?'꺾은선 드래곤을 물리쳤다!':`${o.trainer.name}에게 이겼다!`,1500);
@@ -2582,6 +2666,8 @@ addEventListener('keydown',e=>{
   if(mode==='battle'&&B&&B.phase==='choose'&&k>='1'&&k<='4'&&+k<=B.p.choices.length){pick(+k-1);e.preventDefault()}
   if(k==='e'&&!e.repeat){useEraser();e.preventDefault()}
   if(k==='q'&&!e.repeat){usePotion();e.preventDefault()}
+  if(k==='r'&&!e.repeat){useMag();e.preventDefault()}
+  if(k==='f'&&!e.repeat){useNet();e.preventDefault()}
 });
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(KEY[k]===held)held=null});
 document.querySelectorAll('.dpad button').forEach(b=>{
@@ -2592,6 +2678,8 @@ document.querySelectorAll('.dpad button').forEach(b=>{
 $('#aBtn').addEventListener('pointerdown',e=>{e.preventDefault();press('a')});
 $('#eraserBtn').addEventListener('click',e=>{SND.init();useEraser()});
 $('#potionBtn').addEventListener('click',e=>{SND.init();usePotion()});
+$('#magBtn').addEventListener('click',e=>{SND.init();useMag()});
+$('#netBtn').addEventListener('click',e=>{SND.init();useNet()});
 $('#bBtn').addEventListener('pointerdown',e=>{e.preventDefault();press('b')});
 scr.addEventListener('pointerdown',e=>{
   SND.init();
@@ -2731,7 +2819,8 @@ function openHelp(){
   <li><b>기록 쪽지</b>는 바닥의 반짝이는 종이(2장), 그 구역 장난꾸러기(1장), 풀숲의 야생 몬스터(2장)가 갖고 있어요. 위쪽 <b>기록표</b> 버튼으로 모은 기록을 볼 수 있어요. <b>우리 반 자료 조사</b>와 <b>두 그래프 비교</b>도 기록표에서 열어요.</li>
   <li><b>그래프 공방</b>: ① 가로·세로 눈금 정하기 ② 필요하면 물결선 넣기 ③ 눈금 한 칸 정하기 ④ 점 찍기(노란 세로줄을 눌러요) ⑤ 점을 차례로 눌러 선분 잇기 ⑥ 제목 고르기. 관측소가 뒤로 갈수록 내가 정하는 단계가 늘어나요. 틀려도 체력은 줄지 않아요.</li>
   <li><b>꺾은선 드래곤</b>: 몸이 꺾은선그래프예요. "가장 많이 올라간 구간을 공격!"처럼 말하면 그 <b>선분을 직접 눌러</b> 공격해요(아래 보기를 눌러도 돼요).</li>
-  <li>문제를 맞히면 <b>별조각</b>을 받아요(높은 단계일수록 많이). 마을 회복센터 옆 <b>상인 반짝</b>에게서 <b>지우개</b>(틀린 보기 하나 지우기)와 <b>회복 물약</b>으로 바꿀 수 있어요. 위쪽 버튼이나 키보드 E(지우개)·Q(물약)로 써요.</li>
+  <li>문제를 맞히면 <b>별조각</b>을 받아요(높은 단계일수록 많이). 마을 회복센터 옆 <b>상인 반짝</b>에게서 도구로 바꿀 수 있어요. <b>지우개</b>(틀린 보기 2개 지우기·점 찍기는 3칸으로 좁히기, E), <b>돋보기</b>(체력 안 잃고 힌트 미리 보기, R), <b>회복 물약</b>(체력 절반 회복, Q), <b>포획 그물</b>(약해진 야생 몬스터 바로 잡기, F).</li>
+  <li>트레이너와 문지기는 마주치면 <b>!</b>를 띄우며 다가와 승부를 걸어요. 문지기는 그 구역 관측소를 고친 뒤부터 승부해요.</li>
   <li>게임 화면을 <b>손가락으로 밀면</b> 그 방향으로 걸어가고, <b>톡 누르면</b> A 버튼이에요. 게임패드도 쓸 수 있어요.</li>
   <li>선생님은 주소 끝에 <b>#teacher</b>를 붙이면 모든 구역이 열린 <b>시연 모드</b>로 볼 수 있어요(학생 기록과 따로 저장돼요).</li>
   <li>풀숲 구석에 <b>보물상자</b>가 구역마다 2개씩 숨어 있어요. 자물쇠 문제를 풀면 최대 체력이 늘어나요.</li>
@@ -2838,13 +2927,13 @@ function confirmSelect(){
   S.gender=selIdx?'girl':'boy';titleSaved=true;save();mode='busy';
   fadeOut().then(()=>{banner={text:MAPS[S.map].name,until:performance.now()+1800};return fadeIn()}).then(()=>{mode='walk';S.dir='left';momTalk()});
 }
-window.__sosu={spr:id=>monsterSprite(SPMAP[id]),species:()=>SPECIES,tp:(x,y,map)=>{if(map)S.map=map;S.x=x;S.y=y;lastZone=zoneAt(x,y);arrive()},talk:(x,y)=>interactAt(x,y),station:z=>stationTalk(z),WS:()=>WS,stG:(z,o)=>stG(z,o),dragon:()=>dragonProblem(),addRecord:(z,t)=>addRecord(z,t),connectNext:()=>connectNext(),get npcs(){return npcs},openRecords:()=>openRecords(),chest:(x,y)=>chestOpen(x,y),exam:()=>examTalk(),get mode(){return mode},get B(){return B},get S(){return S},pick:i=>pick(i),wild:(id,o)=>{mode='busy';return wildBattle(SPMAP[id],o||{})},openDex:()=>openDex(),spot:id=>{const n=npcs.find(x=>x.id===id);S.map=n.map||'gym';return spotted(n,true)}};
+window.__sosu={qb:()=>QBANK,spr:id=>monsterSprite(SPMAP[id]),species:()=>SPECIES,tp:(x,y,map)=>{if(map)S.map=map;S.x=x;S.y=y;lastZone=zoneAt(x,y);arrive()},talk:(x,y)=>interactAt(x,y),station:z=>stationTalk(z),WS:()=>WS,stG:(z,o)=>stG(z,o),dragon:()=>dragonProblem(),addRecord:(z,t)=>addRecord(z,t),connectNext:()=>connectNext(),get npcs(){return npcs},openRecords:()=>openRecords(),chest:(x,y)=>chestOpen(x,y),exam:()=>examTalk(),get mode(){return mode},get B(){return B},get S(){return S},pick:i=>pick(i),wild:(id,o)=>{mode='busy';return wildBattle(SPMAP[id],o||{})},openDex:()=>openDex(),spot:id=>{const n=npcs.find(x=>x.id===id);S.map=n.map||'gym';return spotted(n,true)}};
 function start(data){
   let saved=(data&&data.S&&data.S.ver==='weather1')?data.S:load();
   if(saved&&saved.ver!=='weather1')saved=null;
   if(saved)S=Object.assign(JSON.parse(JSON.stringify(DEF)),saved);
   S.mons=S.mons||{};for(const id of S.dex)if(SPMAP[id]&&!S.mons[id])S.mons[id]={first:'',n:1,wins:0,shiny:false};S.dex=S.dex.filter(id=>SPMAP[id]);if(!S.partner&&S.dex.length)S.partner=S.dex[0];
-  S.items=Object.assign({eraser:0,potion:0},S.items||{});S.stat=S.stat||{};S.fixed=S.fixed||[];S.rec=S.rec||{};S.notes=S.notes||[];S.drops=S.drops||{};S.sdata=S.sdata||{};
+  S.items=Object.assign({eraser:0,potion:0,mag:0,net:0},S.items||{});S.stat=S.stat||{};S.fixed=S.fixed||[];S.rec=S.rec||{};S.notes=S.notes||[];S.drops=S.drops||{};S.sdata=S.sdata||{};
   if(TEACH&&!saved){S.beaten=['k1','k2','k3','k4','k5','z1','z2','z3','z4'];S.fixed=[1,2,3,4];S.rec={1:[0,1,2,3,4],2:[0,1,2,3,4],3:[0,1,2,3,4],4:[0,1,2,3,4]};S.lv=8;S.maxHp=80;S.hp=80;S.coins=99;S.items={eraser:9,potion:9};
     S.dex=['sujik','pyeong','sadari','mareum'];S.mons={};for(const id of S.dex)S.mons[id]={first:'',n:1,wins:0,shiny:false};S.partner='sujik';for(const z of [1,2,3,4])(S.zc=S.zc||{})[z]=4}
   if(TEACH){const h=document.querySelector('header.top h1');if(h)h.insertAdjacentHTML('beforeend','<span class="teach-chip">선생님 시연 모드</span>')}
