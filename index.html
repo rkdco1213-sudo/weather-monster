@@ -1203,9 +1203,11 @@ function drawGraph(g,X,Y,W,H,hint,mark){
   if(hint&&g.hint&&g.hint.midCol!=null){mx.fillStyle='#ffe4dc';mx.fillRect(Math.round(cx(g.hint.midCol)),ry(g.R),Math.round(cw),ry(0)-ry(g.R))}
   /* 모눈 */
   mx.strokeStyle=gridC;mx.lineWidth=1;mx.beginPath();
-  for(let r=0;r<=g.R;r++){const y=Math.round(ry(r))+.5;mx.moveTo(px0,y);mx.lineTo(X+W-rm,y)}
+  for(let r=0;r<=g.R;r++){if(r%g.L===0)continue;const y=Math.round(ry(r))+.5;mx.moveTo(px0,y);mx.lineTo(X+W-rm,y)}
   for(let i=0;i<n;i++){const x=Math.round(cx(i))+.5;mx.moveTo(x,ry(g.R));mx.lineTo(x,ry(0))}
   mx.stroke();
+  /* 5칸마다 진한 줄 */
+  mx.strokeStyle='#a89a7c';mx.lineWidth=1.5;mx.beginPath();for(let r=g.L;r<=g.R;r+=g.L){const y=Math.round(ry(r))+.5;mx.moveTo(px0,y);mx.lineTo(X+W-rm,y)}mx.stroke();
   /* 축 */
   mx.strokeStyle=ink;mx.lineWidth=2;mx.beginPath();mx.moveTo(px0,ry(g.R)-4);mx.lineTo(px0,py0);mx.lineTo(X+W-rm+2,py0);mx.stroke();
   if(g.wave){/* 교과서 물결선: 0과 첫 눈금 사이를 가로지르는 두 줄 물결 */
@@ -1957,7 +1959,7 @@ function miniGraph(o){
   const cx=i=>L+(i+.5)*(W-L-Rr)/n,ry=v=>H-Bm-wg-(v-yMin)/step*((H-Bm-wg-T)/rows);
   let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px;display:block;margin:8px auto;background:#fffdf4;border:2px solid #384555;border-radius:8px" font-family="Do Hyeon,sans-serif">`;
   if(o.bars){for(let i=0;i<n;i++)g+=`<rect x="${cx(i)-11}" y="${ry(vals[i])}" width="22" height="${H-Bm-ry(vals[i])}" fill="#f2b22e" stroke="#384555"/>`}
-  for(let r=0;r<=rows;r++){const y=ry(yMin+r*step);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e2d8c0"/>`;if(r%(o.every||1)===0)g+=`<text x="${L-5}" y="${y+4}" font-size="11" text-anchor="end" fill="#263e47">${yMin+r*step}</text>`}
+  for(let r=0;r<=rows;r++){const y=ry(yMin+r*step);g+=r%5===0?`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#a89a7c" stroke-width="1.5"/>`:`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e2d8c0"/>`;if(r%(o.every||1)===0)g+=`<text x="${L-5}" y="${y+4}" font-size="11" text-anchor="end" fill="#263e47">${yMin+r*step}</text>`}
   for(let i=0;i<n;i++)g+=`<text x="${cx(i)}" y="${H-Bm+15}" font-size="11" text-anchor="middle" fill="#263e47">${o.xs[i]}</text>`;
   g+=`<polyline points="${L},${T-6} ${L},${H-Bm} ${W-Rr},${H-Bm}" fill="none" stroke="#263e47" stroke-width="2"/>`;
   if(wg){const x0=L-7,x1=W-Rr+2,yc=H-Bm-wg/2,wv=o2=>{let d='';for(let x=x0;x<=x1;x+=2)d+=(x===x0?'M':'L')+x+','+(yc+o2+Math.sin((x-x0)/9*Math.PI*2)*1.8).toFixed(1);return d};
