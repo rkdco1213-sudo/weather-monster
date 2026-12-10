@@ -1435,6 +1435,17 @@ function txt(str,x,y,o={}){
   mx.drawImage(e.c,Math.round(dx-2),Math.round(y-e.base));
   return e.w;
 }
+/* 보기 글자: 한 줄에 안 들어가면 두세 줄로 나눠요 */
+function wrapMix(str,maxW,size){const words=String(str).split(' '),lines=[];let cur='';
+  for(const w of words){const t=cur?cur+' '+w:w;if(measureMix(t,size)<=maxW)cur=t;else{if(cur)lines.push(cur);
+    if(measureMix(w,size)>maxW){let piece='';for(const ch of w){if(measureMix(piece+ch,size)>maxW){lines.push(piece);piece=ch}else piece+=ch}cur=piece}else cur=w}}
+  if(cur)lines.push(cur);return lines}
+const fitCache=new Map();
+function fitLabel(label,maxW,maxH){const key=label+'|'+maxW+'|'+maxH;let r=fitCache.get(key);if(r)return r;
+  for(let sz=17;sz>=13&&!r;sz--)if(measureMix(label,sz)<=maxW)r={size:sz,lines:[label]};
+  for(let sz=15;sz>=10&&!r;sz--){const ls=wrapMix(label,maxW,sz);if(ls.length*(sz+2)<=maxH&&ls.length<=3)r={size:sz,lines:ls}}
+  if(!r)r={size:10,lines:wrapMix(label,maxW,10).slice(0,3)};
+  if(document.fonts&&document.fonts.status==='loaded')fitCache.set(key,r);return r}
 function wrap(str,maxW,size){
   const font=size+'px '+FK,words=str.split(' '),lines=[];let cur='';
   for(const w of words){const t=cur?cur+' '+w:w;if(measure(t,font)<=maxW)cur=t;else{if(cur)lines.push(cur);
@@ -1830,8 +1841,8 @@ function drawQuestionCard(){
     R(mx,x,y+h-3,w,3,selected?'#6cae91':'#b2b5a7');
     R(mx,x+7,y+Math.floor(h/2)-8,18,16,selected?'#346853':'#606e6b');
     txt(String(i+1),x+16,y+Math.floor(h/2)+4,{size:12,align:'center',color:'#ffffff'});
-    const fit=Math.max(11,Math.min(17,Math.floor(17*(w-38)/Math.max(1,measure(label,'17px '+FK)))));
-    txt(label,x+30,y+Math.floor(h/2)+6,{size:fit,color:ink});
+    const L=fitLabel(label,w-38,h-6);
+    L.lines.forEach((ln,k)=>txt(ln,x+30,y+Math.floor(h/2)+Math.round(L.size*.38)+(k-(L.lines.length-1)/2)*(L.size+2),{size:L.size,color:ink}));
   });
 }
 function drawBattleUI(now){
