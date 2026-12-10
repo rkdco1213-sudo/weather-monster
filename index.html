@@ -941,14 +941,14 @@ const SCEN=[
  {id:'shadow',title:'나무 그림자의 길이',xName:'시각',yName:'길이',unit:'cm',xs:HOURS,combos:[[10,0],[20,0],[10,40]],valley:true,mid:true,w:['긴','짧은','길어진','짧아진','길어졌을까','짧아졌을까']}
 ];
 const MIDX={'9시':'9시 30분','10시':'10시 30분','11시':'11시 30분','12시':'12시 30분','13시':'13시 30분','14시':'14시 30분','1일':'2일','3일':'4일','5일':'6일','7일':'8일','9일':'10일','11일':'12일'};
-const labelEvery=st=>st===1||st===2?5:st===5?2:1;
+const labelEvery=()=>5; /* 교과서처럼 세로 눈금 5칸마다 숫자 */
 const josaUL=w=>josa(w,'은','는');
 /* 자료 만들기: rows(r)는 0~R 정수, 값 = yMin + r*step */
 function mkData(opt={}){
   for(let t=0;t<400;t++){
     const sc=opt.sc||pickOne(SCEN.filter(s=>!opt.filter||opt.filter(s)));
     const [step,yMin]=pickOne(sc.combos),L=labelEvery(step);
-    let R=Math.max(6,Math.min(10,rnd(6,10)));if(L>1)R=L*Math.ceil(R/L);if(R>10)R=10;
+    let R=10;
     const n=opt.n||rnd(5,6),s0=rnd(0,sc.xs.length-n-(opt.needNext?1:0)),xs=sc.xs.slice(s0,s0+n);
     let rs=[];
     if(opt.rows)rs=opt.rows(R,n);
@@ -956,7 +956,7 @@ function mkData(opt={}){
     else if(sc.valley){const k=rnd(1,n-2);let r=R-rnd(1,2);rs=[];for(let i=0;i<n;i++){rs.push(r);r+=i<k?-rnd(1,3):rnd(1,3)}}
     else{let r=rnd(2,R-2);rs=[r];for(let i=1;i<n;i++){r+=pickOne([-3,-2,-1,0,1,1,2,2,3]);rs.push(r)}}
     if(!rs||rs.some(r=>r<1||r>R-1))continue;
-    const g={sc,title:sc.title,xName:sc.xName,yName:sc.yName,unit:sc.unit,xs,step,yMin,R,L:(L===1&&R>=8&&yMin%(2*step)===0)?2:L,rs,wave:yMin>0,line:true};
+    const g={sc,title:sc.title,xName:sc.xName,yName:sc.yName,unit:sc.unit,xs,step,yMin,R,L,rs,wave:yMin>0,line:true};
     g.v=i=>yMin+rs[i]*step;
     if(opt.ok&&!opt.ok(g))continue;
     return g;
@@ -1193,7 +1193,7 @@ function drawGraph(g,X,Y,W,H,hint,mark){
   let top=Y+4;
   for(const nl of (g.note?[].concat(g.note):[])){const sz=Math.max(10,Math.min(13,Math.floor(13*(W-12)/Math.max(1,measure(nl,'13px '+FK)))));txt(nl,X+W/2,top+14,{size:sz,align:'center',color:'#3a6ab0'});top+=17}
   if(!g.noTitle){txt(g.title,X+W/2,top+13,{size:13,align:'center',color:ink});top+=16}
-  const lm=34,rm=14,bm=30,waveGap=g.wave?12:0,n=g.xs.length;
+  const lm=34,rm=14,bm=30,waveGap=g.wave?14:0,n=g.xs.length;
   const px0=X+lm,py0=Y+H-bm,cw=(W-lm-rm)/n,rh=(py0-waveGap-(top+12))/g.R;
   const cx=i=>px0+(i+.5)*cw,ry=r=>py0-waveGap-r*rh;
   GRAPHT={px0,py0,cw,rh,waveGap,R:g.R,n,top:top+12,right:X+W-rm};
@@ -1208,8 +1208,11 @@ function drawGraph(g,X,Y,W,H,hint,mark){
   mx.stroke();
   /* 축 */
   mx.strokeStyle=ink;mx.lineWidth=2;mx.beginPath();mx.moveTo(px0,ry(g.R)-4);mx.lineTo(px0,py0);mx.lineTo(X+W-rm+2,py0);mx.stroke();
-  if(g.wave){const yA=py0-2,yB=py0-waveGap+2;mx.fillStyle='#fffbed';mx.fillRect(px0-6,yB,12,yA-yB);mx.strokeStyle=(hint&&g.hint&&g.hint.wave)?RED_:ink;mx.lineWidth=2;
-    mx.beginPath();mx.moveTo(px0,py0);mx.lineTo(px0,yA);mx.lineTo(px0-4,yA-2);mx.lineTo(px0+4,yA-5);mx.lineTo(px0-4,yA-8+0);mx.lineTo(px0,yB);mx.lineTo(px0,py0-waveGap);mx.stroke()}
+  if(g.wave){/* 교과서 물결선: 0과 첫 눈금 사이를 가로지르는 두 줄 물결 */
+    const x0=px0-7,x1=X+W-rm+2,yc=py0-waveGap/2,amp=1.8,per=9,wy=(x,o)=>yc+o+Math.sin((x-x0)/per*Math.PI*2)*amp;
+    mx.fillStyle='#fffdf4';mx.beginPath();for(let x=x0;x<=x1;x+=1)mx.lineTo(x,wy(x,-2.6));for(let x=x1;x>=x0;x-=1)mx.lineTo(x,wy(x,2.6));mx.closePath();mx.fill();
+    mx.strokeStyle=(hint&&g.hint&&g.hint.wave)?RED_:ink;mx.lineWidth=(hint&&g.hint&&g.hint.wave)?2:1.5;
+    for(const o of [-2.6,2.6]){mx.beginPath();for(let x=x0;x<=x1;x+=1){const y=wy(x,o);x===x0?mx.moveTo(x,y):mx.lineTo(x,y)}mx.stroke()}}
   /* 세로 눈금 숫자 */
   const lab=(s,x,y,o)=>txt(s,x,y,Object.assign({size:12,color:ink},o));
   if(g.hideY)lab('?',px0-8,ry(g.R/2)+5,{align:'right',size:15,color:'#c0392b'});
@@ -1950,14 +1953,16 @@ function addCoins(n){S.coins=(S.coins||0)+n}
 let toastT=0;function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,1800)}
 /* 그래프 선생님: 단원 내용을 그림과 함께 알려 줘요 */
 function miniGraph(o){
-  const vals=o.vals,n=vals.length,W=300,H=160,L=40,Rr=12,T=26,Bm=28,yMin=o.yMin||0,step=o.step,rows=o.rows||Math.ceil((Math.max(...vals)-yMin)/step)+1,wg=yMin>0&&o.wave!==false?12:0;
+  const vals=o.vals,n=vals.length,W=300,H=160,L=40,Rr=12,T=26,Bm=28,yMin=o.yMin||0,step=o.step,rows=Math.ceil((o.rows||Math.ceil((Math.max(...vals)-yMin)/step)+1)/5)*5,wg=yMin>0&&o.wave!==false?14:0;o.every=5;
   const cx=i=>L+(i+.5)*(W-L-Rr)/n,ry=v=>H-Bm-wg-(v-yMin)/step*((H-Bm-wg-T)/rows);
   let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px;display:block;margin:8px auto;background:#fffdf4;border:2px solid #384555;border-radius:8px" font-family="Do Hyeon,sans-serif">`;
   if(o.bars){for(let i=0;i<n;i++)g+=`<rect x="${cx(i)-11}" y="${ry(vals[i])}" width="22" height="${H-Bm-ry(vals[i])}" fill="#f2b22e" stroke="#384555"/>`}
   for(let r=0;r<=rows;r++){const y=ry(yMin+r*step);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e2d8c0"/>`;if(r%(o.every||1)===0)g+=`<text x="${L-5}" y="${y+4}" font-size="11" text-anchor="end" fill="#263e47">${yMin+r*step}</text>`}
   for(let i=0;i<n;i++)g+=`<text x="${cx(i)}" y="${H-Bm+15}" font-size="11" text-anchor="middle" fill="#263e47">${o.xs[i]}</text>`;
   g+=`<polyline points="${L},${T-6} ${L},${H-Bm} ${W-Rr},${H-Bm}" fill="none" stroke="#263e47" stroke-width="2"/>`;
-  if(wg)g+=`<rect x="${L-6}" y="${H-Bm-wg+1}" width="12" height="${wg-2}" fill="#fffdf4"/><polyline points="${L},${H-Bm} ${L},${H-Bm-2} ${L-4},${H-Bm-4} ${L+4},${H-Bm-7} ${L-4},${H-Bm-9} ${L},${H-Bm-wg}" fill="none" stroke="${o.hlWave?'#e2604a':'#263e47'}" stroke-width="2"/><text x="${L-5}" y="${H-Bm+4}" font-size="11" text-anchor="end">0</text>`;
+  if(wg){const x0=L-7,x1=W-Rr+2,yc=H-Bm-wg/2,wv=o2=>{let d='';for(let x=x0;x<=x1;x+=2)d+=(x===x0?'M':'L')+x+','+(yc+o2+Math.sin((x-x0)/9*Math.PI*2)*1.8).toFixed(1);return d};
+    let band='';for(let x=x0;x<=x1;x+=2)band+=(x===x0?'M':'L')+x+','+(yc-2.6+Math.sin((x-x0)/9*Math.PI*2)*1.8).toFixed(1);for(let x=x1-((x1-x0)%2);x>=x0;x-=2)band+='L'+x+','+(yc+2.6+Math.sin((x-x0)/9*Math.PI*2)*1.8).toFixed(1);
+    const wc=o.hlWave?'#e2604a':'#263e47';g+=`<path d="${band}Z" fill="#fffdf4"/><path d="${wv(-2.6)}" fill="none" stroke="${wc}" stroke-width="${o.hlWave?2:1.5}"/><path d="${wv(2.6)}" fill="none" stroke="${wc}" stroke-width="${o.hlWave?2:1.5}"/><text x="${L-5}" y="${H-Bm+4}" font-size="11" text-anchor="end">0</text>`}
   if(o.unit)g+=`<text x="${L+4}" y="${T-12}" font-size="10" text-anchor="start" fill="#6a7a80">(${o.unit})</text>`;
   if(o.xName)g+=`<text x="${W-Rr}" y="${H-3}" font-size="10" text-anchor="end" fill="#6a7a80">(${o.xName})</text>`;
   if(o.hline!=null)g+=`<line x1="${L}" x2="${cx(o.hcol)}" y1="${ry(o.hline)}" y2="${ry(o.hline)}" stroke="#e2604a" stroke-dasharray="4 3" stroke-width="1.5"/>`;
