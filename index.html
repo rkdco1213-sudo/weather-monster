@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="그래프몬스터">
-<title>꺾은선 몬스터 · 날씨 관측 탐험</title>
+<title>꺾은선 몬스터: 먹구름 섬의 비밀</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -239,7 +239,7 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webk
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>꺾은선 몬스터 · 날씨 관측<span class="pt">.</span></h1>
+      <h1>꺾은선 몬스터<span class="pt">:</span> 먹구름 섬의 비밀</h1>
       <p>4학년 꺾은선그래프 읽기 · 그리기</p>
     </div>
     <div class="top-btns">
@@ -1928,10 +1928,10 @@ function drawTitleUI(now){
   txtO('꺾은선 몬스터',161,74+by,{size:40,align:'center',color:'#3b2f4a'},'#3b2f4a',3);
   txtO('꺾은선 몬스터',160,72+by,{size:40,align:'center',color:'#ffd84a'},'#3b2f4a',2);
   // 리본 배너
-  const rx=104,ry=86+by,rw=112,rh=28;
+  const rx=72,ry=86+by,rw=176,rh=28;
   R(mx,rx-14,ry+6,16,rh,'#b0402e');R(mx,rx+rw-2,ry+6,16,rh,'#b0402e');R(mx,rx-18,ry+6,4,rh,'rgba(0,0,0,0)');
   R(mx,rx-2,ry-2,rw+4,rh+4,'#3b2f4a');R(mx,rx,ry,rw,rh,'#e2604a');R(mx,rx,ry,rw,3,'#f58a74');R(mx,rx,ry+rh-3,rw,3,'#c04a36');
-  txtO('날씨 관측',160,ry+23,{size:20,align:'center',color:'#fffaf0'},'#8a3020',2);
+  txtO('먹구름 섬의 비밀',160,ry+22,{size:19,align:'center',color:'#fffaf0'},'#8a3020',2);
   // 소수점 보석
   for(const gx of [rx+12,rx+rw-12]){R(mx,gx-4,ry+10,8,8,'#3b2f4a');R(mx,gx-3,ry+11,6,6,'#ffd84a');R(mx,gx-2,ry+12,2,2,'#fff')}
   txtO('4학년 · 꺾은선그래프',160,146+by,{size:14,align:'center',color:'#3b2f4a'},'#fffaf0',2);
