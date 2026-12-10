@@ -28,6 +28,7 @@
 | 안내판 글 | `function signText` |
 | 그래프 선생님 해랑 설명 | `const TUTOR_TOPICS=[` |
 | 미션 결과가 지도에 보이는 효과 | `function drawMissionFx` |
+| 네 정령(전설, 정령의 돌) | `const SPIRIT_ID`, `async function spiritTalk` |
 | 흐림→맑음 날씨 효과 | `function weatherFx` |
 | 구름 탑 겉모습 | `function drawCloudTower` |
 | 엄마 대사·집 소품 | `엄마:` , `async function propTalk` |

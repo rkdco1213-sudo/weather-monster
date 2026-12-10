@@ -305,7 +305,7 @@ const TOWN=[
 'Th.......bbbnbTqqqqGGGGGGqqqqTcccccuuyyuuuhT',
 'T........bbbbbTqqqqGGGGGGqqqqTcccccuuyyuuuuT',
 'T..,.....bbbbbTqqqqGGGGGGqqqqTcccccuuuuu,IuT',
-'T..,..........TqqqqGGDDGGqqqqTcccccuuuuu,uuT',
+'T..,......J...TqqqqGGDDGGqqqqTcccccuuuuu,uuT',
 'T..,,,,,,,,,,,,qqqqqq,qqqqqqqTuSuuuuuuuu,uuT',
 'T......,......T,,,,,,,,,,,,,,,,,,,,,,,,,,uuT',
 'Tbb....,..P...TSqqqqq,qqqqqqqThuuuuu,uuuuunT',
@@ -314,7 +314,7 @@ const TOWN=[
 'T~~~~~~B~~~~~~TqqPqqq,qqqqqqqTcccccu,ucccccT',
 'T......,......Tqqqqqq,qqqqqqqTcccccu,ucccccT',
 'Tbbbbb.,.bbbbbTqqqqqq,qqqqqqqTcccccu,ucccccT',
-'Tbbbbb.,.bbbbbTqqqqqq,qqqqqqqTuuuuuu,uPuuuuT',
+'Tbbbbb.,.bbbbbTqqqqqq,qqqqqqqTuuJuuu,uPuuuuT',
 'Tbbbbb.,.bbbbbTqqqqqq,qqqqqqqTuyyyyu,ucccccT',
 'Tbbbbb.,.bbbbbTqqqqqq,qqqqqqqTuyyyyu,ucccccT',
 'Tnbbbb.,S....hTqqqqqS,qqqqqqqTuunuuu,ucccccT',
@@ -329,13 +329,13 @@ const TOWN=[
 'T..,...,..aaaaT......,.......T.,......dddddT',
 'Tn.,...,....S.Tf....S,.......T.,......dddddT',
 'T..,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.dddddT',
-'T.............T......,.......T........dddddT',
+'T.............T......,.......T.....J..dddddT',
 'Taaaaaa..aaaaaT.HHHH.,.CCCC..Tdddddd..dddddT',
 'Taaaaaa..aaaaaT.HHHH.,.CCCC..Tdddddd......nT',
 'Taaaaaa..aaaaaT.HEHH.,.CRCC..Tdddddd.ddddddT',
 'Taaaaaa..aaaaaT..,...,..,....Tdddddd.ddddddT',
 'Taaaaaa..aaaaaT.,,,,,,,,,,,..Tdddddd.ddddddT',
-'Th...........hTf..........f..Thn.....ddddddT',
+'Th.....J.....hTf..........f..Thn.....ddddddT',
 'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT'];
 const GYM=[
 'XXXXXXXXXXX',
@@ -530,6 +530,17 @@ function baseTile(m,t,x,y,fr){
       if(!ok)return tc('sunb'+v,g=>{g.drawImage(baseTile(m,'u',x,y,0),0,0);R(g,7,9,2,7,'#6a8a4a');R(g,4+v,12,3,2,'#7a9a58');R(g,9,13-v,3,1,'#7a9a58');R(g,5,7,3,3,KO);R(g,6,8,2,2,'#8aa860');R(g,4,9,1,1,'#b8a060')});
       return tc('sunf'+v,g=>{g.drawImage(baseTile(m,'u',x,y,0),0,0);R(g,7,6,2,10,'#3f8a3a');R(g,4+v,10,3,2,'#58b048');R(g,9,12-v,3,2,'#58b048');
       for(let yy=0;yy<9;yy++)for(let xx=0;xx<11;xx++){const d=((xx-5)/5.2)**2+((yy-4)/4.2)**2;if(d<=1)R(g,xx+3-v,yy-1+v+1,1,1,d>.75?KO:d>.32?'#ffd23a':'#8a4a1a')}})}
+    case 'J':{const z=zoneAt(x,y),sid=SPIRIT_ID[z],awake=S&&S.fixed&&S.fixed.includes(z),got=S&&S.dex&&S.dex.includes(sid),f=Math.floor(fr/24)%2,zb=gbase(m,x,y);
+      return tc('shrine'+z+awake+got+(awake&&!got?f:0),g=>{g.drawImage(tileCanvas(m,zb,x,y,0),0,0);
+        if(awake&&!got&&f){g.fillStyle='rgba(255,236,150,.55)';g.beginPath();g.arc(8,8,8,0,7);g.fill()}
+        R(g,2,12,12,4,KO);R(g,3,13,10,2,'#9a96a8');R(g,4,2,8,11,KO);R(g,5,3,6,9,awake?'#e8e4f4':'#8a8698');R(g,5,3,6,1,awake?'#ffffff':'#a8a4b8');
+        const c=awake?['#f2a020','#3a78d0','#2a9078','#9890c8'][z-1]:'#5a566a';
+        if(z===1){R(g,7,6,2,2,c);R(g,7,4,2,1,c);R(g,7,9,2,1,c);R(g,5,6,1,2,c);R(g,10,6,1,2,c)}
+        if(z===2){R(g,7,4,2,1,c);R(g,6,5,4,2,c);R(g,6,7,4,2,c);R(g,7,9,2,1,c)}
+        if(z===3){R(g,6,5,4,1,c);R(g,9,6,1,2,c);R(g,6,8,4,1,c);R(g,6,6,1,1,c);R(g,7,7,1,1,c)}
+        if(z===4){R(g,7,4,2,6,c);R(g,5,6,6,2,c);R(g,6,5,1,1,c);R(g,9,5,1,1,c);R(g,6,8,1,1,c);R(g,9,8,1,1,c)}
+        if(!awake){R(g,3,7,10,1,'#6a6a7a');R(g,3,10,10,1,'#6a6a7a')}
+        if(got){R(g,12,1,3,3,'#ffd84a');R(g,13,0,1,5,'#ffd84a');R(g,11,2,5,1,'#ffd84a')}})}
     case 'I':{const z=zoneAt(x,y),ok=S&&S.fixed&&S.fixed.includes(z),f=Math.floor(fr/30)%2,zb=gbase(m,x,y);
       return tc('inst'+z+ok+(ok?0:f),g=>{g.drawImage(tileCanvas(m,zb,x,y,0),0,0);
         R(g,2,1,12,10,KO);R(g,3,2,10,8,ok?'#e8fff0':'#d8d4e0');
@@ -740,7 +751,17 @@ SPECIES.push(
 {"id": "scalebear", "name": "저울곰", "zone": 4, "rarity": "common", "desc": "배에 달린 저울로 아기 몬스터들의 몸무게를 재 줘요.", "hint": "몬스터 목장 풀숲에서 자주 보여요."},
 {"id": "lamb", "name": "구름양", "zone": 4, "rarity": "uncommon", "desc": "털이 달마다 얼마나 자랐는지 그래프로 그려 두는 양이에요.", "hint": "몬스터 목장 풀숲에서 가끔 보여요."}
 );
+SPECIES.push(
+{"id": "haetgwi", "name": "햇귀", "zone": "special", "home": 1, "spirit": 1, "rarity": "legend", "desc": "해가 뜨고 질 때마다 기온을 오르내리게 하는 해의 정령. 갈기가 햇살처럼 빛나요.", "hint": "기온 언덕의 정령의 돌에서 만날 수 있어요. 관측소를 고치면 깨어나요."},
+{"id": "mulmaru", "name": "물마루", "zone": "special", "home": 2, "spirit": 2, "rarity": "legend", "desc": "구름 속을 헤엄치며 비를 내려 강물 높이를 지키는 비의 정령이에요.", "hint": "물높이 강의 정령의 돌에서 만날 수 있어요. 관측소를 고치면 깨어나요."},
+{"id": "sandeul", "name": "산들", "zone": "special", "home": 3, "spirit": 3, "rarity": "legend", "desc": "날갯짓 한 번에 해바라기 밭에 산들바람을 보내는 바람의 정령이에요.", "hint": "해바라기 밭의 정령의 돌에서 만날 수 있어요. 관측소를 고치면 깨어나요."},
+{"id": "seori", "name": "서리", "zone": "special", "home": 4, "spirit": 4, "rarity": "legend", "desc": "발자국마다 눈꽃이 피어나요. 추운 달의 몸무게 기록도 꼼꼼히 지켜 줘요.", "hint": "몬스터 목장의 정령의 돌에서 만날 수 있어요. 관측소를 고치면 깨어나요."}
+);
 const TRAITS={
+ haetgwi:{"k": "atk", "name": "햇살 갈기", "desc": "공격력 +3"},
+ mulmaru:{"k": "heal", "name": "단비", "desc": "맞힐 때마다 체력 +2"},
+ sandeul:{"k": "time", "name": "산들바람", "desc": "시간 막대가 3초 더 넉넉해요"},
+ seori:{"k": "guard", "name": "눈꽃 방패", "desc": "틀렸을 때 받는 데미지 -2"},
  breeze:{"k": "time", "name": "바람 길잡이", "desc": "시간 막대가 3초 더 넉넉해요"},
  sunpatch:{"k": "atk", "name": "햇살 꼬리", "desc": "공격력 +3"},
  icicle:{"k": "guard", "name": "얼음 방패", "desc": "틀렸을 때 받는 데미지 -2"},
@@ -789,7 +810,7 @@ const EVO={
 const FLEE=['nemo'];
 const TITLES=[[0,'새내기 관측가'],[3,'꼬마 수집가'],[6,'눈금 수집가'],[10,'그래프 탐험 대장'],[15,'날씨 관측 대장'],[20,'그래프 박사'],[26,'관측 생태학자'],[SPECIES.length,'도감 완성자']];
 const albumNames=['특별한 만남','기온 언덕','물높이 강','해바라기 밭','몬스터 목장'];
-const albumOf=sp=>sp.zone==='water'?2:typeof sp.zone==='number'?sp.zone:0;
+const albumOf=sp=>sp.home?sp.home:sp.zone==='water'?2:typeof sp.zone==='number'?sp.zone:0;
 function albumSpecies(section){return SPECIES.filter(sp=>albumOf(sp)===section)}
 const titleOf=n=>TITLES.filter(t=>n>=t[0]).pop()[1];
 const pLv=id=>{const m=S.mons&&S.mons[id];return Math.min(5,1+Math.floor(((m&&m.wins)||0)/3))};
@@ -807,6 +828,10 @@ function mix(hex,t){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n
 const CIMG={};const creatureLoad=Promise.resolve();
 const MONC={};
 const GEO={
+ haetgwi:{"poly": [[14, 14], [34, 14], [38, 24], [34, 34], [14, 34], [10, 24]], "col": ["#fff4c0", "#ffd84a", "#d89a20"], "face": [24, 23], "gap": 5, "feet": [[16, 44], [32, 44]], "pre": [{"pts": [[46, 22], [38, 28], [40, 38], [30, 36], [24, 44], [18, 36], [8, 38], [10, 28], [2, 22], [10, 16], [8, 6], [18, 8], [24, 0], [30, 8], [40, 6], [38, 16]], "c": "#f8a838"}, {"pts": [[14, 32], [34, 32], [38, 45], [10, 45]], "c": "#f2c040"}]},
+ mulmaru:{"poly": [[4, 28], [10, 18], [24, 14], [38, 18], [44, 26], [40, 36], [24, 40], [10, 38]], "col": ["#e0f4ff", "#5aa8e8", "#2a60b0"], "face": [14, 24], "gap": 0, "one": true, "pre": [{"pts": [[38, 22], [47, 10], [46, 32]], "c": "#3a78d0"}], "post": [{"pts": [[10, 33], [36, 33], [34, 37], [12, 37]], "c": "#e0f4ff"}, {"pts": [[22, 13], [24, 3], [26, 13]], "c": "#a8e0ff"}, {"pts": [[17, 10], [15, 3], [20, 8]], "c": "#a8e0ff"}, {"pts": [[28, 10], [32, 3], [30, 10]], "c": "#a8e0ff"}]},
+ sandeul:{"poly": [[16, 20], [30, 16], [38, 22], [36, 32], [26, 38], [16, 34], [12, 26]], "col": ["#e8fff4", "#68d0b0", "#2a9078"], "face": [30, 23], "gap": 0, "one": true, "pre": [{"pts": [[18, 22], [2, 6], [6, 26], [16, 31]], "c": "#a8f0d8"}, {"pts": [[30, 21], [46, 4], [43, 24], [34, 30]], "c": "#a8f0d8"}, {"pts": [[14, 32], [3, 45], [19, 38]], "c": "#68d0b0"}], "post": [{"pts": [[37, 22], [45, 24], [37, 26]], "c": "#ffd84a"}]},
+ seori:{"poly": [[14, 18], [34, 18], [38, 28], [36, 40], [28, 45], [20, 45], [12, 40], [10, 28]], "col": ["#ffffff", "#dcd8f8", "#9890c8"], "face": [24, 29], "gap": 5, "post": [{"pts": [[16, 19], [10, 3], [14, 5], [16, 11], [20, 4], [20, 19]], "c": "#c8b0f0"}, {"pts": [[32, 19], [38, 3], [34, 5], [32, 11], [28, 4], [28, 19]], "c": "#c8b0f0"}, {"pts": [[23, 21], [25, 21], [25, 24], [23, 24]], "c": "#68b8f0"}]},
  breeze:{"poly": [[16, 18], [32, 18], [36, 26], [34, 36], [24, 40], [14, 36], [12, 26]], "col": ["#e8ffe0", "#78c860", "#3a8a3a"], "face": [24, 27], "gap": 4, "feet": [[18, 41], [30, 41]], "pre": [{"pts": [[22, 19], [16, 2], [29, 8]], "c": "#e2604a"}, {"pts": [[33, 23], [47, 17], [42, 31]], "c": "#ffd84a"}, {"pts": [[15, 23], [1, 19], [7, 32]], "c": "#3a78d0"}]},
  sunpatch:{"poly": [[4, 30], [14, 24], [30, 22], [40, 16], [46, 20], [44, 28], [36, 30], [30, 36], [16, 36], [8, 34]], "col": ["#fff0c0", "#f8a838", "#c06020"], "face": [40, 20], "gap": 0, "one": true, "feet": [[14, 37], [30, 37]], "post": [{"pts": [[17, 25], [20, 18], [23, 24]], "c": "#e2604a"}, {"pts": [[25, 23], [28, 17], [31, 22]], "c": "#e2604a"}]},
  icicle:{"poly": [[6, 8], [42, 8], [38, 16], [30, 38], [24, 46], [18, 38], [10, 16]], "col": ["#ffffff", "#a8e0ff", "#5a9ad8"], "face": [24, 17], "gap": 5, "post": [{"pts": [[13, 8], [16, 2], [19, 8]], "c": "#e0f4ff"}, {"pts": [[29, 8], [32, 3], [35, 8]], "c": "#e0f4ff"}]},
@@ -1422,7 +1447,7 @@ const TRAINERS=[
   before:['꺾쇠: 선분이 가파를수록 무슨 뜻일까?','헷갈리면 나한테 질 거야!'],after:['꺾쇠: 같은 시간 동안 변한 양을 비교하는구나… 내가 졌어.']},
  {id:'leader',name:'꺾은선 드래곤',short:'드래곤',x:5,y:2,dir:'down',range:2,spr:DRAGON_SPR,stages:[5],team:[['gisa',70]],leader:true,dragon:true,
   before:['꺾은선 드래곤: 크르릉! 관측 기록을 뒤죽박죽 만든 건 바로 나다!','내 몸은 커다란 꺾은선그래프. 말하는 구간을 정확히 찾아 공격해 보아라!'],
-  after:['꺾은선 드래곤: 크르… 내 꺾은선을 완벽하게 읽다니!','드래곤이 얌전해지자 구름이 걷히고 하늘이 맑게 개었다.','맑음 배지를 받았다!']}
+  after:['꺾은선 드래곤: 크르… 내 꺾은선을 완벽하게 읽다니!','사실 내 먹구름 때문에 섬의 네 정령이 돌 속에 잠들어 버렸지… 미안하구나.','관측소가 다시 움직이면 정령들도 깨어날 거다. 정령의 돌을 찾아가 보아라.','드래곤이 얌전해지자 구름이 걷히고 하늘이 맑게 개었다.','맑음 배지를 받았다!']}
 ];
 const QN1=charSprites({...HERO_PAL,h:'#5a8a30',w:'#c8e890',d:'#3a6020',c:'#a06838',r:'#f8f0c0',p:'#4a3a28',b:'#d8b080'});
 const QN2=charSprites({...HERO_PAL,h:'#f0f0f0',w:'#ffffff',d:'#c8c8c8',c:'#2a68b0',r:'#f8f8f8',p:'#2a3048',b:'#80b8f0'});
@@ -1942,7 +1967,7 @@ function signText(x,y){
   if(z===3)return['해바라기 밭 · 해바라기 관측소','물결선(≈)은 자료가 없는 눈금 구간을 생략했다는 표시예요.','비슷한 빠르기로 변했다고 보면 두 점 사이의 값을 예상할 수 있어요.','기록 쪽지 5개를 모아 정원사 꽃잎에게 가요!'];
   if(z===2)return['물높이 강 · 강물 관측소','선분이 오른쪽 위로 올라가면 늘어난 것, 내려가면 줄어든 것이에요.','세로 눈금 한 칸은 가장 큰 값까지 넘치지 않게 정해요.','강물을 바라보고 A를 누르면 낚시도 할 수 있어요!','기록 쪽지 5개를 모아 뱃사공 나루에게 가요!'];
   if(z===1)return['기온 언덕 · 기온 관측소','수량을 점으로 찍고, 그 점들을 선분으로 이은 그래프를 꺾은선그래프라고 해요.','기록 쪽지는 반짝이는 종이, 장난꾸러기, 풀숲의 몬스터가 갖고 있어요.','5개를 모아 기상 연구원 해님에게 가요!'];
-  return['관측 섬 안내판','헷갈리는 게 있으면 마을 가운데 그래프 선생님 해랑에게 물어보세요!','소수 마을, 도형 섬에 이은 세 번째 탐험지! 밤사이 몬스터들이 관측소 4곳의 기록을 흩어 놓았어요.','관측소마다 기록 쪽지 5개를 모아 꺾은선그래프를 그리면 고칠 수 있어요.','기온 언덕(서쪽) → 물높이 강 → 해바라기 밭 → 몬스터 목장 → 구름 탑','위쪽 탑 안내원은 관측소 4곳을 모두 고치면 길을 열어 줘요.'];
+  return['관측 섬 안내판','섬 곳곳에 해·비·바람·눈 정령의 돌이 있대요. 관측소를 고치면 정령이 깨어난다나요?','헷갈리는 게 있으면 마을 가운데 그래프 선생님 해랑에게 물어보세요!','소수 마을, 도형 섬에 이은 세 번째 탐험지! 밤사이 몬스터들이 관측소 4곳의 기록을 흩어 놓았어요.','관측소마다 기록 쪽지 5개를 모아 꺾은선그래프를 그리면 고칠 수 있어요.','기온 언덕(서쪽) → 물높이 강 → 해바라기 밭 → 몬스터 목장 → 구름 탑','위쪽 탑 안내원은 관측소 4곳을 모두 고치면 길을 열어 줘요.'];
 }
 function spring(){S.hp=S.maxHp;shownHp=S.hp;save();sfx('heal');say(['맑은 샘물을 마셨다.','체력이 모두 회복되었다!'])}
 function interactAt(x,y,bump){
@@ -1950,6 +1975,7 @@ function interactAt(x,y,bump){
   if(n&&n.talk){n.cdir=OPP[S.dir];momTalk();return}
   if(n&&n.quest){n.cdir=OPP[S.dir];stationTalk(n.quest);return}
   if(t==='I'&&S.map==='town'){const z=zoneAt(x,y);stationTalk(z);return}
+  if(t==='J'&&S.map==='town'){spiritTalk(zoneAt(x,y));return}
   if(n&&n.exam){n.cdir=OPP[S.dir];examTalk();return}
   if(n&&n.shop){n.cdir=OPP[S.dir];shopTalk();return}
   if(n&&n.tutor){n.cdir=OPP[S.dir];tutorTalk();return}
@@ -2082,10 +2108,22 @@ async function stationTalk(z){
   if(r!=='win'){await fadeIn();await say([`${st.short}: 괜찮아, 언제든 다시 말 걸어 줘!`]);mode='walk';return}
   S.fixed.push(z);addCoins(10);
   const lines=[{title:`${st.place} 수리 완료! (${S.fixed.length}/4)`,species:[QSP[st.sp]],text:'직접 그린 꺾은선그래프로 관측소를 고쳤다! 별조각 10개를 받았다.'},...st.done,['','관측소 게시판에 내가 그린 그래프가 걸렸다! 구름이 걷히고 바람개비가 돌기 시작했다.','나루의 배가 다시 강에 떴다!','해바라기들이 고개를 들고 활짝 피었다!','목장에 아기 몬스터들이 뛰어놀기 시작했다!'][z]];
+  lines.push('어디선가 정령의 돌이 반짝이는 소리가 들렸다…');
   lines.push(...gainExp(2));
   if(S.fixed.length===4)lines.push('관측소 4곳을 모두 고쳤다! 마을 위쪽 탑 안내원 그라프에게 가면 구름 탑으로 갈 수 있어.');
   save();await fadeIn();await say(lines);mode='walk';save();
 }
+/* 네 정령: 해·비·바람·눈. 관측소를 고치면 정령의 돌에서 깨어나요 */
+const SPIRIT_ID={1:'haetgwi',2:'mulmaru',3:'sandeul',4:'seori'};
+const SPIRIT_TXT={1:['해의 정령','해'],2:['비의 정령','비'],3:['바람의 정령','바람'],4:['눈의 정령','눈']};
+async function spiritTalk(z){
+  mode='busy';const sp=SPMAP[SPIRIT_ID[z]],[title,word]=SPIRIT_TXT[z];
+  if(S.dex.includes(sp.id)){await say([`${josa(sp.name,'이','가')} 정령의 돌 위에서 꾸벅꾸벅 졸고 있다.`,`「${title} ${sp.name}」 — ${sp.desc}`,spiritCount()===4?'네 정령이 모두 깨어나서 관측 섬의 날씨가 든든하다!':`정령의 돌은 섬에 모두 넷. 아직 ${4-spiritCount()}곳의 정령이 남아 있다.`]);mode='walk';return}
+  if(!S.fixed.includes(z)){await say([`커다란 돌에 ${word} 무늬가 새겨져 있다.`,'「아주 먼 옛날, 해·비·바람·눈 네 정령이 관측 섬의 날씨를 지켰다.」','「어느 날 먹구름이 몰려와 정령들은 돌 속에 잠들었다. 관측소가 다시 움직이는 날, 정령도 깨어나리라.」',`돌이 차갑다… ${josa(STN[z].place,'을','를')} 고치면 깨어날지도 몰라.`]);mode='walk';return}
+  await say(['정령의 돌이 따뜻하게 빛나고 있다!',`${sp.name}: …관측소의 그래프가 다시 켜졌구나. 덕분에 긴 잠에서 깨어났어.`,`${title}인 나와 함께하고 싶다면, 그래프를 읽는 힘을 보여 주렴!`,'(전설의 정령은 6문제 안에 잡지 못하면 돌 속으로 돌아가요. 몇 번이든 다시 도전할 수 있어요.)']);
+  await wildBattle(sp,{});
+}
+const spiritCount=()=>Object.values(SPIRIT_ID).filter(id=>S.dex.includes(id)).length;
 async function stepAside(n){
   mode='busy';n.cdir=dirTo(n.cx,n.cy,S.x,S.y);
   await say([`${n.short}: 관측소 4곳을 모두 고쳤구나! 정말 대단해.`,...n.after]);
@@ -2217,11 +2255,12 @@ function showEnding(page=0){
   const partner=SPMAP[S.partner];
   const chapters=[
     {zone:5,title:'맑게 갠 하늘',story:'드래곤이 크게 하품을 하자 구름이 걷혔다. 도형 섬까지 보내던 도움 요청 불빛도 이제 따뜻한 인사 불빛으로 바뀌었다. 관측소 네 곳의 화면에 탐험가가 그린 꺾은선그래프가 하나씩 켜졌다. 기온도, 강물도, 해바라기도, 아기 몬스터도 모두 제자리를 찾았다.',cast:[BOSS]},
+    {zone:3,title:'깨어난 정령들',story:spiritCount()===4?'햇귀, 물마루, 산들, 서리. 네 정령이 구름 탑 위를 한 바퀴 돌며 인사했다. 해가 비추고, 단비가 내리고, 산들바람이 불고, 눈꽃이 반짝였다. 섬의 날씨가 이제 제자리를 찾았다.':`정령의 돌 ${spiritCount()}곳이 반짝이고 있다. 아직 잠든 정령이 ${4-spiritCount()}마리 남았다. 언젠가 모두 깨우면 섬의 날씨가 더 든든해질 거야.`,cast:Object.values(SPIRIT_ID).filter(id=>S.dex.includes(id)).map(id=>SPMAP[id])},
     {zone:1,title:'돌아오는 길',story:partner?`풀숲이 바스락거렸다. ${partner.name}도 걸음을 멈췄다. 처음 이 길에서는 낯선 울음소리였는데, 이제는 누가 반기는지 알 것 같았다.`:'풀숲에서 눈금이가 고개를 내밀었다. 처음 집을 나설 때 본 바로 그 길이었다. 이번에는 탐험가가 먼저 손을 흔들었다.',cast:[SPMAP.sujik,partner||SPMAP.giyeok]},
     {zone:2,title:'관측 섬 탐험 · 끝',story:`오늘까지 도감에 남긴 친구는 ${S.dex.length}종. 탐험 수첩 표지에는 소수 배지, 사각형 배지, 그리고 새로 단 맑음 배지가 나란히 반짝였다. 탐험가는 다음 섬을 위해 빈 페이지 한 장을 펼쳤다.`,cast:[partner||SPMAP.sujik]}
   ];
   const chapter=chapters[page],last=page===chapters.length-1;
-  openModal(`<p class="sub">꺾은선 몬스터 탐험 · 에필로그 ${page+1}/3</p><h2>${chapter.title}</h2><canvas id="endingArt" aria-hidden="true" width="160" height="78" style="display:block;width:100%;image-rendering:pixelated;margin:12px 0;border:3px solid #384555"></canvas><p>${chapter.story}</p>${last?'<p class="sub">구름 탑 안의 시험관에게 말을 걸면 그래프 박사 시험에 도전할 수 있어요.</p>':''}<div class="row-btns">${last?'':'<button type="button" class="close" id="endingNext">다음 장면</button>'}<button type="button" class="reset" id="closeBtn">${last?'탐험 계속하기':'건너뛰기'}</button></div>`);
+  openModal(`<p class="sub">꺾은선 몬스터 탐험 · 에필로그 ${page+1}/${chapters.length}</p><h2>${chapter.title}</h2><canvas id="endingArt" aria-hidden="true" width="160" height="78" style="display:block;width:100%;image-rendering:pixelated;margin:12px 0;border:3px solid #384555"></canvas><p>${chapter.story}</p>${last?'<p class="sub">구름 탑 안의 시험관에게 말을 걸면 그래프 박사 시험에 도전할 수 있어요.</p>':''}<div class="row-btns">${last?'':'<button type="button" class="close" id="endingNext">다음 장면</button>'}<button type="button" class="reset" id="closeBtn">${last?'탐험 계속하기':'건너뛰기'}</button></div>`);
   const g=$('#endingArt').getContext('2d');g.imageSmoothingEnabled=false;
   g.drawImage(arenaBackdrop(chapter.zone),0,0);
   const hero=heroFrame(meHero(),'down',0,0);
@@ -2260,11 +2299,12 @@ function partnerWin(){
 }
 async function wildBattle(sp,opt={}){
   mode='busy';
-  const SP={nemo:[28,'★★★☆'],kkokji:[32,'★★★☆'],mujigae:[45,'★★★★']}[sp.id],z=sp.zone==='water'?2:sp.zone;
+  const SP=sp.spirit?[40,'★★★★']:{nemo:[28,'★★★☆'],kkokji:[32,'★★★☆'],mujigae:[45,'★★★★']}[sp.id],z=sp.zone==='water'?2:sp.zone;
   const o={kind:'wild',sp,shiny:!!opt.shiny,hp:SP?SP[0]:18+2*z};
-  if(SP){o.stars=SP[1];o.stages=sp.id==='mujigae'?[3,4,5]:Array.from({length:curStage()},(_,i)=>i+1)}
+  if(SP){o.stars=SP[1];o.stages=sp.spirit?[sp.spirit,sp.spirit,5]:sp.id==='mujigae'?[3,4,5]:Array.from({length:curStage()},(_,i)=>i+1)}
   else{o.stage=z;o.stars=['','★☆☆☆','★★☆☆','★★☆☆','★★★☆'][z]}
   if(sp.id==='mujigae')o.turns=5;
+  if(sp.spirit)o.turns=6;
   if(opt.stage){o.stage=opt.stage;o.stages=null}
   const r=await runBattle(o);
   if(r==='lose')return afterLose();
@@ -2274,6 +2314,7 @@ async function wildBattle(sp,opt={}){
     const m=S.mons[id]||(S.mons[id]={first:todayStr(),n:0,wins:0,shiny:false});zoneCount(1);m.n++;
     {const zz=zoneOf(id);if(zz)S.zc[zz]=(S.zc[zz]||0)+1}
     if(first){S.dex.push(id);lines.push({title:`새 발견 · 도감 ${S.dex.length}/${SPECIES.length}`,species:[sp],text:sp.desc});
+      if(sp.spirit){lines.push(`${SPIRIT_TXT[sp.spirit][0]} ${josa(sp.name,'이','가')} 함께하게 되었다! (정령 ${spiritCount()}/4)`);if(spiritCount()===4)lines.push('해·비·바람·눈, 네 정령이 모두 깨어났다! 이제 먹구름이 와도 섬의 날씨는 끄떡없을 거야.')}
       const section=albumOf(sp);
       if(albumSpecies(section).every(s=>S.dex.includes(s.id)))lines.push(`${albumNames[section]} 수집 도장을 얻었다!`);
     }
