@@ -1889,53 +1889,54 @@ let gbcOn=false;try{gbcOn=localStorage.getItem('sosu-gbc')==='1'}catch(e){}
 function gbcFilter(){let id;try{id=bx.getImageData(0,0,LW,LH)}catch(e){gbcOn=false;return}const u=new Uint32Array(id.data.buffer);
   for(let i=0;i<u.length;i++){const v=u[i];u[i]=LUT[((v&255)>>3)<<10|((v>>8&255)>>3)<<5|((v>>16&255)>>3)]}bx.putImageData(id,0,0)}
 function drawTitle(now){
-  const bg=art('screens/title_bg');
-  if(bg)bx.drawImage(bg,0,0,LW,LH);
-  else{
-    // 하늘 (위는 하늘색, 지평선 쪽은 살구빛)
-    ['#8fd0f4','#a2d9f6','#b6e2f8','#c9eaf8','#dcf0f4','#eef4e6','#fbefd8','#fde6c8'].forEach((c,i)=>R(bx,0,i*12,LW,12,c));
-    // 해와 햇무리
-    for(let y=-14;y<=14;y++)for(let x=-14;x<=14;x++){const d=x*x+y*y;if(d<=196)R(bx,132+x,30+y,1,1,d<=81?'#fff6c8':d<=144?'#fff0b0':'#ffe9c0')}
-    // 흘러가는 구름
-    const sx=(now/80)%220;for(const [cx,cy,w] of [[10,44,26],[90,30,20],[160,52,24]]){const x=((cx-sx)%220+220)%220-34;R(bx,x,cy,w,5,'#fff');R(bx,x+5,cy-4,w-10,4,'#fff');R(bx,x+2,cy+5,w-4,1,'#e8f2f8')}
-    // 먼 산과 언덕
-    for(let x=0;x<LW;x++){const h0=84+Math.round(Math.sin(x/23+.4)*7+Math.sin(x/9)*2);R(bx,x,h0,1,LH-h0,'#a9d7c4')}
-    for(let x=0;x<LW;x++){const h1=96+Math.round(Math.sin(x/17)*4);R(bx,x,h1,1,LH-h1,'#9fd68a')}
-    // 언덕 위 작은 마을
-    for(const [hx2,hy2,rc] of [[14,92,'#e2604a'],[30,95,'#4878c8'],[124,94,'#f2a2b8'],[140,96,'#e2604a']]){R(bx,hx2,hy2,10,6,'#fffaf0');R(bx,hx2-1,hy2-4,12,4,rc);R(bx,hx2+4,hy2+2,2,4,'#a86830')}
-    // 앞쪽 들판과 길
-    R(bx,0,106,LW,LH-106,'#86cc6a');
-    for(let y=106;y<LH;y++){const w=Math.round(6+(y-106)*1.1);R(bx,80-w,y,w*2,1,y%4?'#f0d9a0':'#e6cc8c')}
-    for(let x=3;x<LW;x+=11)for(const yy of [112,124,136]){const xx=(x+yy*3)%LW;if(Math.abs(xx-80)>20){R(bx,xx,yy,1,2,'#5fae4a');R(bx,xx+2,yy-1,1,3,'#5fae4a')}}
-    for(const [fx,fy] of [[18,118],[40,130],[124,120],[146,132],[60,138],[104,136]]){R(bx,fx,fy,2,2,'#ffe27a');R(bx,fx+4,fy+3,2,2,'#f8a8c8')}
-  }
-  // 몬스터와 두 주인공
-  const t=now/260,hop=k=>Math.round(Math.abs(Math.sin(t+k))*5);
-  const mon=(id,x,y,k)=>{const m=monsterSprite(SPMAP[id]);bx.drawImage(m,x,y-m.height-hop(k))};
-  mon('sadari',2,130,0);mon('mareum',112,130,1.4);
-  const kid=(spr,x,k)=>{const f=spr.down[Math.floor(now/320+k)%2?1:0],sc=f.height<=16?2:1;bx.drawImage(f,0,0,f.width,f.height,x-f.width*sc/2,126-f.height*sc-hop(k+.5),f.width*sc,f.height*sc)};
-  kid(HERO,66,0);kid(HEROINE,94,1);
-  // 앞 풀잎 (몬스터 발치를 살짝 가림)
-  for(let x=0;x<LW;x+=4){if(Math.abs(x-80)<24)continue;const h=3+((x*7)%4);R(bx,x,LH-h,3,h,'#6cb85c');R(bx,x+1,LH-h,1,1,'#a8e070')}
+  /* 포켓몬 시리즈 타이틀처럼, 먹구름 하늘에 꺾은선 드래곤이 크게 나타나요 */
+  ['#231d48','#2c2456','#382c66','#463474','#5a3c80','#74468a','#94508a','#b65e84','#d6727c','#ec8c74','#f6a872','#fbc47a'].forEach((c,i)=>R(bx,0,i*10,LW,10,c));
+  // 달빛 후광
+  const gl=bx.createRadialGradient(80,62,6,80,62,58);gl.addColorStop(0,'rgba(255,236,170,.75)');gl.addColorStop(.45,'rgba(255,200,140,.25)');gl.addColorStop(1,'rgba(255,200,140,0)');bx.fillStyle=gl;bx.fillRect(0,0,LW,LH);
+  if(!RM){bx.save();bx.translate(80,62);bx.rotate(now/9000);bx.fillStyle='rgba(255,240,200,.10)';for(let k=0;k<10;k++){bx.rotate(Math.PI/5);bx.beginPath();bx.moveTo(0,0);bx.lineTo(-6,-80);bx.lineTo(6,-80);bx.fill()}bx.restore()}
+  // 뒤쪽 먹구름
+  const drift=RM?0:now/120;
+  for(const [cx,cy,r,c] of [[20,30,16,'#3a2c62'],[140,22,18,'#3a2c62'],[0,70,20,'#4a3470'],[160,64,22,'#4a3470'],[60,14,12,'#30285a']]){const x=((cx+drift*(r/20))%200+200)%200-20;
+    bx.fillStyle=c;bx.beginPath();bx.ellipse(x,cy,r*1.6,r*.55,0,0,7);bx.ellipse(x+r*.6,cy-r*.35,r*.8,r*.5,0,0,7);bx.fill()}
+  // 번개
+  const cyc=now%3800;
+  if(!RM&&cyc<160){bx.fillStyle=`rgba(255,250,220,${.45-cyc/400})`;bx.fillRect(0,0,LW,LH);
+    const sx=[24,134,40,120][Math.floor(now/3800)%4];let lx=sx,ly=0;bx.fillStyle='#fff6c8';for(let k=0;k<7;k++){const nx=lx+((k*37+sx)%13)-6;bx.fillRect(Math.min(lx,nx),ly,Math.abs(nx-lx)+2,8);lx=nx;ly+=8}}
+  // 꺾은선 드래곤 (크게)
+  {const m=monsterSprite(SPMAP.gisa),sc=2,w=m.width*sc,h=m.height*sc,bob=RM?0:Math.round(Math.sin(now/520)*3),x=80-w/2+4,y=30+bob;
+    const au=bx.createRadialGradient(80,y+56,10,80,y+56,60);au.addColorStop(0,'rgba(255,150,90,.35)');au.addColorStop(1,'rgba(255,150,90,0)');bx.fillStyle=au;bx.fillRect(0,0,LW,LH);
+    bx.imageSmoothingEnabled=false;bx.drawImage(m,0,0,m.width,m.height,Math.round(x),Math.round(y),w,h);
+    if(!RM&&Math.floor(now/2600)%2&&now%2600<500){const ex=Math.round(x+46*sc),ey=Math.round(y+13*sc);bx.fillStyle='rgba(255,230,120,.8)';bx.fillRect(ex-1,ey-1,4,4)}}
+  // 빗줄기
+  if(!RM){bx.fillStyle='rgba(200,210,255,.45)';const fr=Math.floor(now/55);for(let k=0;k<26;k++){const h=hash(k,fr%997,5),xx=h%LW,yy=(h>>8)%120;bx.fillRect(xx,yy,1,4)}}
+  // 앞쪽 구름
+  for(const [cx,cy,r] of [[10,104,14],[60,110,12],[118,102,15],[170,108,13]]){const x=((cx-drift*.8)%200+200)%200-20;
+    bx.fillStyle='#c8bce0';bx.beginPath();bx.ellipse(x,cy+2,r*1.7,r*.5,0,0,7);bx.fill();bx.fillStyle='#ece6f6';bx.beginPath();bx.ellipse(x,cy,r*1.6,r*.45,0,0,7);bx.ellipse(x+r*.5,cy-r*.3,r*.7,r*.45,0,0,7);bx.fill()}
+  // 섬과 구름 탑 실루엣
+  for(let x=0;x<LW;x++){const h0=118+Math.round(Math.sin(x/19+1)*4+Math.sin(x/7)*1.5);R(bx,x,h0,1,LH-h0,'#2a2246')}
+  R(bx,128,100,10,20,'#2a2246');R(bx,126,98,14,3,'#2a2246');for(let yy=0;yy<6;yy++)R(bx,129+yy%2,92+yy,8-yy,1,'#2a2246');R(bx,132,104,2,3,'#ffd84a');
+  R(bx,20,108,2,12,'#2a2246');R(bx,16,106,10,6,'#2a2246');R(bx,18,107,6,4,'#5a4e80');
+  // 드래곤을 올려다보는 두 탐험가 (뒷모습)
+  const kid=(girl,x)=>{const a=art(girl?'characters/heroine_back':'characters/hero_back');if(a){bx.drawImage(a,0,0,a.width,a.height,x-a.width/4,LH-a.height/2-2,a.width/2,a.height/2);return}
+    const f=(girl?HEROINE:HERO).up[0];bx.drawImage(f,x-f.width/2,LH-f.height-2)};
+  kid(false,14);kid(true,30);
 }
 function txtO(str,x,y,o,oc,th=2){for(let dy=-th;dy<=th;dy+=th)for(let dx=-th;dx<=th;dx+=th)if(dx||dy)txt(str,x+dx,y+dy,{...o,color:oc});txt(str,x,y,o)}
 function drawTitleUI(now){
-  // 하늘에 떠오르는 소수 숫자
-  const shp=[[[0,-9],[9,0],[0,9],[-9,0]],[[-9,7],[9,7],[5,-7],[-5,-7]],[[-10,7],[6,7],[10,-7],[-6,-7]],[[-8,8],[8,8],[8,-8],[-8,-8]],[[-10,6],[10,6],[10,-6],[-10,-6]],[[0,-9],[9,0],[0,9],[-9,0]]];
-  shp.forEach((pts,i)=>{const sp=18000,ph=((now+i*sp/shp.length)%sp)/sp,x=[22,50,266,294,34,280][i],y=170-ph*176;if(y>150)return;mx.strokeStyle='#ffffff';mx.lineWidth=2;mx.beginPath();pts.forEach((p,k)=>k?mx.lineTo(x+p[0],y+p[1]):mx.moveTo(x+p[0],y+p[1]));mx.closePath();mx.stroke()});
+  /* (도형 장식 제거: 드래곤이 주인공) */
   // 로고
   const by=Math.round(Math.sin(now/600)*2);
-  txtO('꺾은선 몬스터',161,74+by,{size:40,align:'center',color:'#3b2f4a'},'#3b2f4a',3);
-  txtO('꺾은선 몬스터',160,72+by,{size:40,align:'center',color:'#ffd84a'},'#3b2f4a',2);
+  txtO('꺾은선 몬스터',161,44+by,{size:40,align:'center',color:'#1a1430'},'#1a1430',3);
+  txtO('꺾은선 몬스터',160,42+by,{size:40,align:'center',color:'#ffd84a'},'#1a1430',2);
   // 리본 배너
-  const rx=72,ry=86+by,rw=176,rh=28;
+  const rx=72,ry=54+by,rw=176,rh=28;
   R(mx,rx-14,ry+6,16,rh,'#b0402e');R(mx,rx+rw-2,ry+6,16,rh,'#b0402e');R(mx,rx-18,ry+6,4,rh,'rgba(0,0,0,0)');
   R(mx,rx-2,ry-2,rw+4,rh+4,'#3b2f4a');R(mx,rx,ry,rw,rh,'#e2604a');R(mx,rx,ry,rw,3,'#f58a74');R(mx,rx,ry+rh-3,rw,3,'#c04a36');
   txtO('먹구름 섬의 비밀',160,ry+22,{size:19,align:'center',color:'#fffaf0'},'#8a3020',2);
   // 소수점 보석
   for(const gx of [rx+12,rx+rw-12]){R(mx,gx-4,ry+10,8,8,'#3b2f4a');R(mx,gx-3,ry+11,6,6,'#ffd84a');R(mx,gx-2,ry+12,2,2,'#fff')}
-  txtO('4학년 · 꺾은선그래프',160,146+by,{size:14,align:'center',color:'#3b2f4a'},'#fffaf0',2);
-  txtO('A 버튼을 눌러 시작',160,281,{size:16,align:'center',color:Math.floor(now/500)%2?'#ffd84a':'#fffaf0'},'#3b2f4a',2);
+  txtO('4학년 · 꺾은선그래프',160,256,{size:13,align:'center',color:'#fffaf0'},'#1a1430',2);
+  txtO('A 버튼을 눌러 시작',160,278,{size:16,align:'center',color:Math.floor(now/500)%2?'#ffd84a':'#fffaf0'},'#3b2f4a',2);
 }
 let selIdx=0;
 function drawSelect(now){
