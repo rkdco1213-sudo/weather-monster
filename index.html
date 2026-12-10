@@ -1320,7 +1320,7 @@ function drawGraph(g,X,Y,W,H,hint,mark){
   for(let i=0;i<n;i++){const x=Math.round(cx(i))+.5;mx.moveTo(x,ry(g.R));mx.lineTo(x,ry(0))}
   mx.stroke();
   /* 5칸마다 진한 줄 */
-  mx.strokeStyle='#a89a7c';mx.lineWidth=1.5;mx.beginPath();for(let r=g.L;r<=g.R;r+=g.L){const y=Math.round(ry(r))+.5;mx.moveTo(px0,y);mx.lineTo(X+W-rm,y)}mx.stroke();
+  mx.strokeStyle='#a89a7c';mx.lineWidth=1.5;mx.beginPath();for(let r=g.wave?0:g.L;r<=g.R;r+=g.L){const y=Math.round(ry(r))+.5;mx.moveTo(px0,y);mx.lineTo(X+W-rm,y)}mx.stroke();
   /* 축 */
   mx.strokeStyle=ink;mx.lineWidth=2;mx.beginPath();mx.moveTo(px0,ry(g.R)-4);mx.lineTo(px0,py0);mx.lineTo(X+W-rm+2,py0);mx.stroke();
   if(g.wave){/* 교과서 물결선: 0과 첫 눈금 사이를 가로지르는 두 줄 물결 */
@@ -1339,7 +1339,8 @@ function drawGraph(g,X,Y,W,H,hint,mark){
   g.xs.forEach((x,i)=>lab(x,cx(i),py0+15,{align:'center',size:x.length>3?11:12,color:(hint&&g.hint&&g.hint.axis==='x')?RED_:ink}));
   lab(g.hideNames?'(?)':'('+g.xName+')',X+W-rm,py0+28,{align:'right',size:11,color:(hint&&g.hint&&g.hint.axis==='x')?RED_:'#6a7a80'});
   /* 힌트 가로선 */
-  const hl=r=>{if(r==null||r===true)return;mx.strokeStyle=RED_;mx.lineWidth=1.5;mx.setLineDash([4,3]);mx.beginPath();mx.moveTo(px0,ry(r));mx.lineTo(X+W-rm,ry(r));mx.stroke();mx.setLineDash([])};
+  const hl=r=>{if(r==null||r===true)return;const y=ry(r);mx.strokeStyle='#1f9a5a';mx.lineWidth=2;mx.setLineDash([5,3]);mx.beginPath();mx.moveTo(px0,y);mx.lineTo(X+W-rm,y);mx.stroke();mx.setLineDash([]);
+    const t=vl(g,g.yMin+r*g.step),tw=measureMix(t,11)+6;R(mx,px0+3,Math.round(y-15),tw,13,'#1f9a5a');lab(t,px0+6,y-4,{size:11,color:'#ffffff'})};
   if(hint&&g.hint){hl(g.hint.hline);hl(g.hint.hline2)}
   /* 선분 */
   const shown=g.shown==null?n:g.shown,pts=g.rs.map((r,i)=>i===g.missing||i>=shown?null:[cx(i),ry(r)]);
@@ -1355,7 +1356,7 @@ function drawGraph(g,X,Y,W,H,hint,mark){
   /* 정답 점(힌트) 과 학생이 찍은 점 */
   if(g.plotCol!=null){
     if(g.band){mx.fillStyle='rgba(120,200,140,.28)';mx.fillRect(Math.round(cx(g.plotCol)-cw/2)+1,ry(g.band[1]+.5),Math.round(cw)-1,ry(g.band[0]-.5)-ry(g.band[1]+.5))}
-    if(mark!=null){const x=cx(g.plotCol),y=ry(mark);mx.strokeStyle='#e2604a';mx.lineWidth=1.5;mx.setLineDash([3,3]);mx.beginPath();mx.moveTo(px0,y);mx.lineTo(x,y);mx.stroke();mx.setLineDash([]);
+    if(mark!=null){const x=cx(g.plotCol),y=ry(mark);mx.strokeStyle='rgba(226,96,74,.55)';mx.lineWidth=1;mx.setLineDash([2,3]);mx.beginPath();mx.moveTo(px0,y);mx.lineTo(x,y);mx.stroke();mx.setLineDash([]);
       mx.fillStyle='#e2604a';mx.beginPath();mx.arc(x,y,5,0,7);mx.fill();mx.fillStyle='#fff';mx.beginPath();mx.arc(x,y,2,0,7);mx.fill()}
     else lab('↕ 눌러서',cx(g.plotCol),ry(g.R)+14,{align:'center',size:11,color:'#c0392b'});
   }
@@ -1421,7 +1422,7 @@ const [mc_,mg_]=mk(4,4);
 function measure(str,font){mg_.font=font;return mg_.measureText(str).width}
 function hexRGB(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]}
 /* 숫자는 6·8이 또렷한 글꼴로 따로 그려요 */
-const NUMF=sz=>'700 '+Math.round(sz*.86)+'px '+FM;
+const NUMF=sz=>Math.round(sz*1.02)+'px "Jua",'+FK;
 function segs(str){return String(str).split(/(\d+)/).filter(Boolean)}
 function measureMix(str,size){return segs(str).reduce((a,t)=>a+measure(t,/^\d/.test(t)?NUMF(size):size+'px '+FK),0)}
 function txt(str,x,y,o={}){
@@ -1837,7 +1838,7 @@ function drawBattle(now){
   R(bx,152,64,1,26,K);R(bx,86,89,67,1,K);R(bx,84,88,3,1,K);
 }
 function answerRect(i,count){
-  if(count===1)return {x:6,y:204,w:308,h:62};
+  if(count===1)return B&&B.hint&&B.p&&B.p.hintMsg?{x:6,y:242,w:308,h:40}:{x:6,y:204,w:308,h:62};
   const twoRows=count>2;
   return {x:6+(i%2)*156,y:twoRows?202+Math.floor(i/2)*42:214,w:152,h:twoRows?39:56};
 }
@@ -1855,15 +1856,15 @@ function drawQuestionCard(){
   txt(p.q,34,20,{size,color:paper});
   txt(status,309,19,{size:13,color:mint,align:'right'});
   R(mx,6,30,308,166,paper);
-  const hintOn=B.hint&&p.hintMsg,gh=hintOn?124:163;
+  const hintOn=B.hint&&p.hintMsg,one=p.choices.length===1,gh=hintOn&&!one?124:163;
   if(p.graph){if(p.connect)p.graph.lineN=B.conn||0;drawGraph(p.graph,12,31,296,gh,B.hint,B.mark)}
   else if(p.fig.w)drawFig(p.fig,12,31,296,gh,B.hint);
   else{
     const lines=wrap(p.fig.text||'',252,19);
     lines.forEach((line,i)=>txt(line,160,(hintOn?100:120)+(i-(lines.length-1)/2)*25,{size:19,align:'center',color:ink}));
   }
-  if(hintOn){let sz=14,hl=wrap('힌트 · '+p.hintMsg,284,sz);while(hl.length>2&&sz>11){sz--;hl=wrap('힌트 · '+p.hintMsg,284,sz)}hl=hl.slice(0,3);
-    R(mx,8,157,304,37,'#ffe9a8');R(mx,8,157,304,2,'#e0a030');hl.forEach((l,i)=>txt(l,14,157+(37-hl.length*(sz+3))/2+sz+i*(sz+3),{size:sz,color:'#5a3a10'}))}
+  if(hintOn){const hy=one?199:157,hh=one?40:37;let sz=14,hl=wrapMix('힌트 · '+p.hintMsg,292,sz);while(hl.length>2&&sz>11){sz--;hl=wrapMix('힌트 · '+p.hintMsg,292,sz)}hl=hl.slice(0,3);
+    R(mx,6,hy,308,hh,'#ffe9a8');R(mx,6,hy,308,2,'#e0a030');hl.forEach((l,i)=>txt(l,12,hy+(hh-hl.length*(sz+3))/2+sz+i*(sz+3),{size:sz,color:'#5a3a10'}))}
   p.choices.forEach((label,i)=>{
     const {x,y,w,h}=answerRect(i,p.choices.length),selected=i===B.cursor;
     R(mx,x,y,w,h,selected?mint:'#eae8d7');
@@ -2125,7 +2126,7 @@ function miniGraph(o){
   const cx=i=>L+(i+.5)*(W-L-Rr)/n,ry=v=>H-Bm-wg-(v-yMin)/step*((H-Bm-wg-T)/rows);
   let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px;display:block;margin:8px auto;background:#fffdf4;border:2px solid #384555;border-radius:8px" font-family="Do Hyeon,sans-serif">`;
   if(o.bars){for(let i=0;i<n;i++)g+=`<rect x="${cx(i)-11}" y="${ry(vals[i])}" width="22" height="${H-Bm-ry(vals[i])}" fill="#f2b22e" stroke="#384555"/>`}
-  for(let r=0;r<=rows;r++){const y=ry(yMin+r*step);g+=r%5===0?`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#a89a7c" stroke-width="1.5"/>`:`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e2d8c0"/>`;if(r%(o.every||1)===0)g+=`<text x="${L-5}" y="${y+4}" font-size="10" font-weight="700" font-family="IBM Plex Mono,monospace" text-anchor="end" fill="#263e47">${yMin+r*step}</text>`}
+  for(let r=0;r<=rows;r++){const y=ry(yMin+r*step);g+=r%5===0?`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#a89a7c" stroke-width="1.5"/>`:`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e2d8c0"/>`;if(r%(o.every||1)===0)g+=`<text x="${L-5}" y="${y+4}" font-size="11" font-family="Jua,Do Hyeon,sans-serif" text-anchor="end" fill="#263e47">${yMin+r*step}</text>`}
   for(let i=0;i<n;i++)g+=`<text x="${cx(i)}" y="${H-Bm+15}" font-size="11" text-anchor="middle" fill="#263e47">${o.xs[i]}</text>`;
   g+=`<polyline points="${L},${T-6} ${L},${H-Bm} ${W-Rr},${H-Bm}" fill="none" stroke="#263e47" stroke-width="2"/>`;
   if(wg){const x0=L-7,x1=W-Rr+2,yc=H-Bm-wg/2,wv=o2=>{let d='';for(let x=x0;x<=x1;x+=2)d+=(x===x0?'M':'L')+x+','+(yc+o2+Math.sin((x-x0)/9*Math.PI*2)*1.8).toFixed(1);return d};
