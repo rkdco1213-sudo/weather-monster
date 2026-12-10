@@ -723,7 +723,7 @@ const SPECIES=[
  {id:'jiksa',name:'모눈이',zone:4,rarity:'uncommon',desc:'몸이 모눈종이로 되어 있어서 어디에 점을 찍을지 정확히 알아요.',hint:'몬스터 목장 풀숲에서 가끔 보여요.'},
  {id:'mareum',name:'꺾은선용',zone:4,rarity:'common',desc:'선분이 여러 개 이어진 꺾은선 몸을 가진 용이에요.',hint:'몬스터 목장 풀숲에서 자주 보여요.'},
  {id:'nemo',name:'그래프왕',zone:'special',rarity:'rare',desc:'제목, 눈금, 점, 선분을 모두 갖춘 완벽한 꺾은선그래프의 왕.',hint:'몬스터 목장에서 아주 드물게 보여요. 틀리면 도망가요! 꺾은선용을 끝까지 키워도 만날 수 있어요.'},
- {id:'kkokji',name:'점찍기요정',zone:'special',rarity:'rare',desc:'정확한 자리에만 반짝이는 점을 콕콕 찍어 줘요.',hint:'5문제 넘게 연속으로 맞힌 탐험가 앞에만 나타나요.'},
+ {id:'kkokji',name:'점찍기요정',zone:'special',rarity:'rare',desc:'정확한 자리에만 반짝이는 점을 콕콕 찍어 줘요.',hint:'5문제 이상 연속으로 맞힌 탐험가 앞에만 나타나요.'},
  {id:'mujigae',name:'무지개그래프',zone:'special',rarity:'legend',desc:'일곱 빛깔 꺾은선으로 하늘을 가로지르는 전설의 몬스터.',hint:'꺾은선 드래곤을 물리친 탐험가만 만날 수 있는 전설의 몬스터. 5문제 안에 쓰러뜨려야 해요.'}
 ];
 const RLABEL={common:'흔함',uncommon:'보통',rare:'희귀',legend:'전설'};
@@ -1245,11 +1245,11 @@ function gCountUp(){const up=Math.random()<.5,g=mkData({ok:g=>{const d=diffs(g);
 function gTotal(){const g=mkData({ok:g=>g.rs[0]!==g.rs[g.rs.length-1]}),n=g.rs.length,a=g.v(0),b=g.v(n-1),ans=Math.abs(b-a),up=b>a;g.hint={pts:[0,n-1],hline:g.rs[0],hline2:g.rs[n-1]};
   return gp(g,`${xf(g,g.xs[0])}부터 ${xf(g,g.xs[n-1])}까지 몇 ${g.unit} ${up?g.sc.w[4]:g.sc.w[5]}?`,valOpts(g,ans,[b]),vl(g,ans),`처음 점(${vl(g,a)})과 마지막 점(${vl(g,b)})만 비교하면 돼!`)}
 function gCompare(){const g=mkData({n:5,ok:g=>{const d=diffs(g).map(Math.abs);return new Set(d).size>=3}}),d=diffs(g).map(Math.abs);
-  let i,j;for(let t=0;t<30;t++){i=rnd(0,d.length-1);j=rnd(0,d.length-1);if(i!==j&&d[i]!==d[j])break}if(i===j||d[i]===d[j])return null;
+  const i=rnd(0,d.length-1),j=pickOne(d.map((_,k)=>k).filter(k=>d[k]!==d[i]));
   const big=d[i]>d[j]?i:j;g.hint={segs:[i,j]};const a=segName(g,i),b=segName(g,j);
   return gp(g,`${a}와 ${b} 중 변화가 더 큰 때는?`.replace(`${a}와`,josa(a,'과','와')),[a,b],segName(g,big),'두 선분 중 더 많이 기울어진 쪽이 변화가 커! 두 점의 값 차를 비교해 봐.')}
 function gTrend(){const kind=pickOne(['up','down','updown','downup']);
-  const g=mkData({n:5,rows:(R,n)=>{let r,rs=[];const k=rnd(1,n-2);
+  const g=mkData({n:5,filter:s=>!s.grow||kind==='up',rows:(R,n)=>{let r,rs=[];const k=rnd(1,n-2);
     if(kind==='up'){r=rnd(1,3);rs=[r];for(let i=1;i<n;i++){r+=rnd(1,2);rs.push(r)}}
     else if(kind==='down'){r=rnd(R-3,R-1);rs=[r];for(let i=1;i<n;i++){r-=rnd(1,2);rs.push(r)}}
     else if(kind==='updown'){r=rnd(1,3);rs=[r];for(let i=1;i<n;i++){r+=i<=k?rnd(1,3):-rnd(1,3);rs.push(r)}}
@@ -1269,9 +1269,17 @@ function gStatement(){const g=mkData({n:5,ok:g=>{const d=diffs(g);return new Set
   return gp(g,'그래프를 보고 바르게 말한 것은?',ch,T,'보기를 하나씩 그래프와 맞춰 봐. 가장 높은 점, 점의 값, 선분이 올라가는지 내려가는지 차례로 확인!')}
 function gOrder(){const ST=['가로·세로 눈금 정하기','세로 눈금 한 칸 정하기','점 찍기','선분으로 잇기','제목 쓰기'],k=rnd(0,3),ans=ST[k+1];
   const ch=shuffle([ans,...shuffle(ST.filter(x=>x!==ans&&x!==ST[k])).slice(0,3)]);
-  return{q:`「${ST[k]}」 다음에 할 일은?`,fig:{text:'꺾은선그래프 그리는 순서를 떠올려 봐요.',w:0,h:0,items:[]},choices:ch,ans,hintMsg:'순서: '+ST.join(' → ')+' (필요하면 물결선도 넣어요)'}}
-function gWaveWhere(){const g=mkData({ok:g=>g.wave});g.wave=false;g.hint={wave:true};const a=`0과 ${vl(g,g.yMin)} 사이`;
-  return gp(g,'물결선을 넣는다면 어디에 넣을까?',shuffle([a,`가장 위 눈금 위`,`${xf(g,g.xs[0])}과 ${xf(g,g.xs[1])} 사이`.replace(/(\S+)과 /,(m,w)=>josa(w,'과','와')+' '),'그래프 오른쪽 끝']),a,`값이 하나도 없는 아래쪽, 즉 0과 첫 눈금(${vl(g,g.yMin)}) 사이를 줄이는 거야!`)}
+  return{q:`「${ST[k]}」 다음에 할 일은?`,fig:{text:'물결선을 쓰지 않고 그래프를 그릴 때의 순서를 떠올려 봐요.',w:0,h:0,items:[]},choices:ch,ans,hintMsg:'순서: '+ST.join(' → ')}}
+function gWaveWhere(){
+  const g=mkData({n:4,ok:g=>g.wave&&new Set(g.rs).size>=3});
+  const values=g.xs.map((_,i)=>g.v(i));
+  const limits=[g.yMin,...Array.from(new Set(values)).sort((a,b)=>a-b).slice(0,2).map(v=>v+g.step)];
+  const interval=v=>`0~${vl(g,v)}`;
+  return {q:'어느 구간을 생략하면 모든 값을 표시할 수 있을까?',
+    fig:{text:`${g.title} 기록: ${values.map(v=>vl(g,v)).join(', ')}`,w:0,h:0,items:[]},
+    choices:shuffle(limits.map(interval)),ans:interval(g.yMin),
+    hintMsg:`가장 작은 값은 ${vl(g,Math.min(...values))}야. 기록한 값이 들어 있지 않은 구간을 찾아봐!`};
+}
 const QBANK={
  1:[[g1Read,4],[g1Step,2],[g1Max,2],[g1Axis,1],[g1Find,2],[gRange,1],[gStatement,1]],
  2:[[g2Most,3],[g2Dir,2],[g2Flat,1],[g2Diff,2],[g2Mid,2],[g2Next,1],[gCountUp,2],[gTotal,2],[gCompare,2],[gTrend,2]],
@@ -1467,12 +1475,33 @@ function box(x,y,w,h,inner=true,orn=false){
 function cursor(x,y){for(let i=0;i<7;i++)R(mx,x+i,y-13+i,1,14-2*i,K)}
 
 /* ================= 상태 ================= */
-const DEF={gender:'boy',map:'home',x:7,y:4,dir:'left',hp:30,maxHp:30,exp:0,lv:1,dex:[],mons:{},partner:null,streakAll:0,bestStreak:0,correct:0,wrong:0,badge:false,beaten:[],quests:[],chests:[],exam:null,ver:'weather1',rec:{},notes:[],drops:{},fixed:[],sdata:{},playSec:0,coins:0,items:{eraser:1,potion:1},stat:{}};
-let S=JSON.parse(JSON.stringify(DEF));
+const DEF={gender:'boy',map:'home',x:7,y:4,dir:'left',hp:30,maxHp:30,exp:0,lv:1,dex:[],mons:{},partner:null,streakAll:0,bestStreak:0,correct:0,wrong:0,badge:false,beaten:[],quests:[],chests:[],exam:null,ver:'weather1',rec:{},notes:[],drops:{},fixed:[],sdata:{},playSec:0,coins:0,items:{eraser:1,potion:1,mag:0,net:0},stat:{}};
 const TEACH=location.hash==='#teacher';
+function newGameState(){
+  const state=JSON.parse(JSON.stringify(DEF));
+  if(!TEACH)return state;
+  state.fixed=[1,2,3,4];
+  state.beaten=['k1','k2','k3','k4','k5','z1','z2','z3','z4'];
+  state.zc={};
+  for(const zone of state.fixed){
+    state.rec[zone]=[0,1,2,3,4];
+    state.zc[zone]=4;
+  }
+  state.lv=8;
+  state.exp=21;
+  state.maxHp=state.hp=80;
+  state.coins=99;
+  state.items={eraser:9,potion:9,mag:9,net:9};
+  state.dex=['sujik','pyeong','sadari','mareum'];
+  for(const id of state.dex)state.mons[id]={first:'',n:1,wins:0,shiny:false};
+  state.partner='sujik';
+  return state;
+}
+let S=newGameState();
+let saveReady=false;
 const SAVE_KEY=TEACH?'weather-monster-teacher':'weather-monster-v1';
-setInterval(()=>{if(typeof S==='object'&&S&&mode!=='title'&&mode!=='select'&&!document.hidden)S.playSec=(S.playSec||0)+1},1000);
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}updateHud()}
+setInterval(()=>{if(saveReady&&mode!=='title'&&mode!=='select'&&!document.hidden)S.playSec=(S.playSec||0)+1},1000);
+function save(){if(!saveReady)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}updateHud()}
 function load(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&v.map)return v}catch(e){}return null}
 
 const KP1=charSprites({...HERO_PAL,h:'#3f8a3a',w:'#a8e070',d:'#2f6a2a',c:'#f8f8f8',r:'#3f8a3a',p:'#5a4a30',b:'#c8e8a0'});
@@ -2171,8 +2200,8 @@ function useNet(){
 }
 function usePotion(){
   if(!(S.items.potion>0))return;
-  if(mode==='battle'&&!(B&&B.phase==='choose')){toast('문제를 고를 때 마실 수 있어요.');return}
-  if(mode!=='walk'&&mode!=='battle'){return}
+  if(mode==='battle'&&!itemReady('회복 물약'))return;
+    if(mode!=='walk'&&mode!=='battle'){return}
   if(S.hp>=S.maxHp){toast('체력이 이미 가득 찼어요.');return}
   const h=Math.max(30,Math.ceil(S.maxHp/2)),before=S.hp;
   S.items.potion--;S.hp=Math.min(S.maxHp,S.hp+h);if(mode!=='battle')shownHp=S.hp;sfx('heal');toast(`회복 물약을 마셨다! 체력 +${S.hp-before}`);save();
@@ -2846,7 +2875,7 @@ function openHelp(){
   <li>위쪽 <b>복습</b> 버튼으로 원하는 단계를 5문제씩 연습할 수 있어요. 체력이 줄거나 탐험 진행이 바뀌지 않아요.</li>
   <li><b>동료</b>: 잡은 몬스터는 배틀에 함께 나가 싸워요. 몬스터마다 특기가 달라요. 도감에서 <b>함께 싸우기</b>를 눌러 동료를 바꿔요. 배틀 3번 이길 때마다 동료 레벨이 올라요.</li>
   <li><b>진화</b>: 점콩을 동료로 키우면 점콩 → 선분이 → 꺾은선용 → 그래프왕으로 진화해요. 점이 이어져 선분이 되고, 선분이 꺾은선이 되고, 눈금과 제목까지 갖춰 그래프가 돼요!</li>
-  <li><b>희귀 몬스터</b>: 그래프왕(틀리면 도망), 점찍기요정(5문제 넘게 연속 정답일 때만), 전설의 무지개그래프(드래곤을 물리친 뒤, 5문제 안에 잡기)가 있어요. 아주 가끔 <b>색이 다른 반짝이 몬스터</b>도 나와요.</li>
+  <li><b>희귀 몬스터</b>: 그래프왕(틀리면 도망), 점찍기요정(5문제 이상 연속 정답일 때만), 전설의 무지개그래프(드래곤을 물리친 뒤, 5문제 안에 잡기)가 있어요. 아주 가끔 <b>색이 다른 반짝이 몬스터</b>도 나와요.</li>
   <li>구름 탑에서는 기사 2명이 몬스터 2마리씩 내보내고, 꼭대기에서 꺾은선 드래곤이 기다려요.</li></ul>
   <p class="sub">수학 4-2 5단원 「꺾은선그래프」 복습 게임이에요. 교과서 118~121쪽 조사 활동은 기록표의 ‘우리 반 자료 조사’, 122~123쪽 활용 활동은 ‘두 그래프 비교’에서 할 수 있어요. 관측소 그래프 공방에서는 학생마다 다른 기록(숫자)이 나와서, 자기가 모은 자료로 직접 그래프를 그려요. 진행 상황은 이 기기의 브라우저에 저장돼요.</p>
   <p class="sub">마을 타일: Kenney Tiny Town (CC0, kenney.nl) · 몬스터와 인물: 게임을 위해 새로 그린 도트</p>
@@ -2854,8 +2883,8 @@ function openHelp(){
   $('#qrBtn').onclick=openQR;
   const gn=$('#genBtn');gn.onclick=()=>{S.gender=S.gender==='girl'?'boy':'girl';save();gn.textContent='주인공: '+(S.gender==='girl'?'여자아이':'남자아이')+' (바꾸기)'};
   const gb=$('#gbcBtn');gb.onclick=()=>{gbcOn=!gbcOn;try{localStorage.setItem('sosu-gbc',gbcOn?'1':'0')}catch(e){}gb.textContent='게임보이 컬러 색감: '+(gbcOn?'켜짐':'꺼짐')};
-  const rb=$('#resetBtn');rb.onclick=()=>{if(!['walk','title','select'].includes(mode)||moving){toast('탐험 화면에서 다시 시도해 주세요.');return}if(!rb.classList.contains('armed')){rb.classList.add('armed');rb.textContent='한 번 더 누르면 기록이 지워져요';return}
-    S=JSON.parse(JSON.stringify(DEF));momMet=false;resetNpcs();shownHp=S.hp;B=null;dlg=null;titleSaved=false;selIdx=0;save();closeModal();mode='select'};
+  const rb=$('#resetBtn');rb.onclick=()=>{if(!['walk','title','select'].includes(mode)||moving||!gameStarted){toast('탐험 화면에서 다시 시도해 주세요.');return}if(!rb.classList.contains('armed')){rb.classList.add('armed');rb.textContent='한 번 더 누르면 기록이 지워져요';return}
+    S=newGameState();saveReady=false;try{localStorage.removeItem(SAVE_KEY)}catch{}momMet=false;resetNpcs();shownHp=S.hp;B=null;dlg=null;titleSaved=false;selIdx=0;save();closeModal();mode='select'};
 }
 $('#dexBtn').onclick=openDex;$('#recBtn').onclick=()=>{if(mode==='battle'||mode==='title'||mode==='select'){toast('탐험 화면에서 볼 수 있어요.');return}openRecords()};$('#startBtn').onclick=openDex;
 const PRACTICE_NAMES=['꺾은선그래프 읽기','변화 읽기와 예상하기','물결선과 알맞은 그래프','꺾은선그래프 그리기','종합'];
@@ -2931,12 +2960,12 @@ function fit(){
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));if(document.fonts)document.fonts.ready.then(fit);
 
 /* ================= 시작 ================= */
-let titleSaved=false;
+let titleSaved=false,gameStarted=false;
 function begin(){
   if(!titleSaved){mode='busy';fadeOut().then(()=>{mode='select';selIdx=S.gender==='girl'?1:0;return fadeIn()});return}
   mode='busy';fade=1;banner={text:MAPS[S.map].name,until:performance.now()+1800};fadeIn().then(()=>{mode='walk'})}
 function confirmSelect(){
-  S.gender=selIdx?'girl':'boy';titleSaved=true;save();mode='busy';
+  S.gender=selIdx?'girl':'boy';titleSaved=true;saveReady=true;save();mode='busy';
   fadeOut().then(()=>{banner={text:MAPS[S.map].name,until:performance.now()+1800};return fadeIn()}).then(()=>{mode='walk';S.dir='left';momTalk()});
 }
 window.__sosu={qb:()=>QBANK,spr:id=>monsterSprite(SPMAP[id]),species:()=>SPECIES,tp:(x,y,map)=>{if(map)S.map=map;S.x=x;S.y=y;lastZone=zoneAt(x,y);arrive()},talk:(x,y)=>interactAt(x,y),station:z=>stationTalk(z),WS:()=>WS,stG:(z,o)=>stG(z,o),dragon:()=>dragonProblem(),addRecord:(z,t)=>addRecord(z,t),connectNext:()=>connectNext(),get npcs(){return npcs},openRecords:()=>openRecords(),chest:(x,y)=>chestOpen(x,y),exam:()=>examTalk(),get mode(){return mode},get B(){return B},get S(){return S},pick:i=>pick(i),wild:(id,o)=>{mode='busy';return wildBattle(SPMAP[id],o||{})},openDex:()=>openDex(),spot:id=>{const n=npcs.find(x=>x.id===id);S.map=n.map||'gym';return spotted(n,true)}};
@@ -2946,15 +2975,14 @@ function start(data){
   if(saved)S=Object.assign(JSON.parse(JSON.stringify(DEF)),saved);
   S.mons=S.mons||{};for(const id of S.dex)if(SPMAP[id]&&!S.mons[id])S.mons[id]={first:'',n:1,wins:0,shiny:false};S.dex=S.dex.filter(id=>SPMAP[id]);if(!S.partner&&S.dex.length)S.partner=S.dex[0];
   S.items=Object.assign({eraser:0,potion:0,mag:0,net:0},S.items||{});S.stat=S.stat||{};S.fixed=S.fixed||[];S.rec=S.rec||{};S.notes=S.notes||[];S.drops=S.drops||{};S.sdata=S.sdata||{};
-  if(TEACH&&!saved){S.beaten=['k1','k2','k3','k4','k5','z1','z2','z3','z4'];S.fixed=[1,2,3,4];S.rec={1:[0,1,2,3,4],2:[0,1,2,3,4],3:[0,1,2,3,4],4:[0,1,2,3,4]};S.lv=8;S.maxHp=80;S.hp=80;S.coins=99;S.items={eraser:9,potion:9};
-    S.dex=['sujik','pyeong','sadari','mareum'];S.mons={};for(const id of S.dex)S.mons[id]={first:'',n:1,wins:0,shiny:false};S.partner='sujik';for(const z of [1,2,3,4])(S.zc=S.zc||{})[z]=4}
+  if(TEACH&&saved)S.exp=Math.max(S.exp,(S.lv-1)*3);
   if(TEACH){const h=document.querySelector('header.top h1');if(h)h.insertAdjacentHTML('beforeend','<span class="teach-chip">선생님 시연 모드</span>')}
   S.ver='weather1';
   {const m=MAPS[S.map];if(!m||S.x<0||S.y<0||S.x>=m.w||S.y>=m.h||!m.walk.has(tileAt(m,S.x,S.y))){S.map='home';S.x=7;S.y=4;S.dir='left'}}
   resetNpcs();shownHp=S.hp;fit();updateHud();
   if(document.fonts){document.fonts.load('20px "Do Hyeon"','소수마을가나다라').then(()=>tcache.clear(),()=>{});document.fonts.load('700 20px "IBM Plex Mono"','0123456789.').then(()=>tcache.clear(),()=>{})}
   requestAnimationFrame(loop);
-  mode='title';titleSaved=!!saved;
+  mode='title';titleSaved=!!saved;saveReady=!!saved;gameStarted=true;
 }
 try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
 const go=()=>{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})};
