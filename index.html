@@ -2337,10 +2337,11 @@ function say(lines){
       flush(wrap(line.text,276,20),line);
     }
     flush(pending);
-    dlg={pages,i:0,done:()=>{dlg=null;mode=prev==='dialog'?'walk':prev;res()}};
+    dlg={pages,i:0,shownAt:performance.now(),done:()=>{dlg=null;mode=prev==='dialog'?'walk':prev;res()}};
   });
 }
-function advance(){if(!dlg)return;if(dlg.i<dlg.pages.length-1)dlg.i++;else dlg.done()}
+/* 대화창이 뜬 직후의 입력(걷던 손가락·연타)은 무시해서 창이 바로 닫히지 않게 */
+function advance(){if(!dlg)return;if(performance.now()-dlg.shownAt<450)return;dlg.shownAt=performance.now()-200;if(dlg.i<dlg.pages.length-1)dlg.i++;else dlg.done()}
 
 /* ================= 장소 이동 ================= */
 async function changeMap(map,x,y,dir){
@@ -2732,7 +2733,7 @@ scr.addEventListener('pointerdown',e=>{
   if(mode==='select'){const r0=scr.getBoundingClientRect();selIdx=(e.clientX-r0.left)/r0.width<.5?0:1;confirmSelect();return}
   const r=scr.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*LW,y=(e.clientY-r.top)/r.height*LH;
   if(mode==='walk'){swipe={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};try{scr.setPointerCapture(e.pointerId)}catch(_){}return}
-  if(mode==='dialog'){advance();return}
+  if(mode==='dialog'){dlgTap={x:e.clientX,y:e.clientY,id:e.pointerId};return}
   if(mode==='battle'&&B){
     if(B.phase==='msg'){if(waiter)waiter();return}
     if(B.phase==='choose'){
@@ -2759,7 +2760,8 @@ scr.addEventListener('pointerdown',e=>{
 });
 
 /* 화면을 밀어서 걷기, 톡 누르면 A (NewBark의 스와이프·탭 조작) */
-let swipe=null;
+let swipe=null,dlgTap=null;
+scr.addEventListener('pointerup',e=>{const t=dlgTap;dlgTap=null;if(!t||t.id!==e.pointerId||mode!=='dialog')return;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)<24)advance()});
 scr.addEventListener('pointermove',e=>{
   if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,th=Math.max(18,scr.getBoundingClientRect().width*0.05);
   if(Math.hypot(dx,dy)<th)return;swipe.moved=true;const d=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
